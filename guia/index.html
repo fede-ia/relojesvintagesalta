@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu web, pieza por pieza · Relojes Vintage Salta</title>
+  <meta name="description" content="Qué hace la web de Relojes Vintage Salta, cómo se cargan los relojes desde el celular y qué ganás con cada parte.">
+  <meta name="claude:search" content="Documento explicativo para un cliente relojero: qué hace su web nueva, cómo llegan las consultas a WhatsApp con el mensaje armado, cómo se carga un reloj pegando el texto del posteo, el archivo de vendidos, el formulario para comprar relojes y los costos sin mensualidad. Estética sepia y latón.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=DM+Mono:wght@300;400&family=Spectral:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --espresso: #1b120c; --tabaco: #271a12; --cuero: #3d2a1c;
+      --pergamino: #eadfca; --suave: #b8a78b; --laton: #c2934f; --laton-claro: #e2bd7e; --rubi: #b02a3c;
+      --filete: rgba(194, 147, 79, .18);
+      --display: "Cinzel", Georgia, serif; --texto: "Spectral", Georgia, serif; --mono: "DM Mono", Consolas, monospace;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--espresso); color: var(--pergamino); font: 300 18px/1.7 var(--texto); }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: var(--laton-claro); }
+    h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: .04em; line-height: 1.15; margin: 0; }
+    .hoja { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+    .tope { display: flex; align-items: center; gap: 14px; padding: 28px 0; border-bottom: 1px solid var(--filete); }
+    .tope img { border-radius: 50%; }
+    .tope span { font: 400 12px/1.4 var(--display); letter-spacing: .3em; text-transform: uppercase; color: var(--suave); }
+
+    .apertura { padding: 72px 0 56px; }
+    .volanta { font: 400 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--laton-claro); margin: 0 0 22px; }
+    .apertura h1 { font-size: clamp(34px, 6vw, 58px); text-transform: uppercase; background: linear-gradient(180deg, #f6f7f8, #c3c8cd 38%, #fbfbfc 52%, #9aa0a6 78%, #d9dde0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .apertura h1::after { content: ""; display: block; width: min(320px, 70%); height: 1px; margin-top: 26px; background: linear-gradient(90deg, var(--laton-claro), transparent); }
+    .apertura p { max-width: 58ch; color: var(--suave); margin: 26px 0 0; }
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+    .boton { display: inline-flex; align-items: center; min-height: 46px; padding: 12px 24px; font: 500 12px/1 var(--display); letter-spacing: .22em; text-transform: uppercase; text-decoration: none; color: var(--espresso); background: linear-gradient(180deg, var(--laton-claro), var(--laton)); border: 1px solid rgba(226, 189, 126, .6); }
+    .boton.linea { background: transparent; color: var(--laton-claro); border-color: rgba(194, 147, 79, .55); }
+
+    section { padding: 64px 0; border-top: 1px solid var(--filete); }
+    .lado { font: 400 11px/1 var(--display); letter-spacing: .34em; text-transform: uppercase; color: var(--laton); margin: 0 0 14px; }
+    section > h2 { font-size: clamp(26px, 3.6vw, 36px); max-width: 24ch; }
+    section > p.intro { color: var(--suave); max-width: 60ch; margin: 18px 0 0; }
+
+    .punto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; padding: 40px 0 0; }
+    .punto + .punto { margin-top: 8px; }
+    .punto h3 { font-size: 20px; color: var(--pergamino); }
+    .punto p { margin: 12px 0 0; color: var(--suave); }
+    .punto p strong { color: var(--pergamino); font-weight: 400; }
+    .gana { display: block; margin-top: 14px; padding-left: 14px; border-left: 1px solid var(--laton); font-style: italic; color: var(--pergamino); }
+
+    /* Burbuja de WhatsApp con el mensaje real que arma la web */
+    .chat { background: #0f0b08; border: 1px solid var(--filete); padding: 18px; }
+    .chat-cab { font: 400 11px/1 var(--mono); color: var(--suave); letter-spacing: .08em; margin-bottom: 14px; }
+    .burbuja { margin-left: auto; max-width: 92%; background: #1f3a2c; color: #e7f0e9; padding: 10px 12px 8px; border-radius: 8px 0 8px 8px; font: 400 15px/1.45 system-ui, sans-serif; white-space: pre-line; }
+    .burbuja time { display: block; text-align: right; font-size: 11px; opacity: .6; margin-top: 4px; }
+    .ficha-mini { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--filete); }
+    .ficha-mini b { display: block; font: 400 11px/1.2 var(--display); letter-spacing: .26em; text-transform: uppercase; color: var(--laton-claro); }
+    .ficha-mini span { font-size: 16px; line-height: 1.3; }
+    .ficha-mini em { display: block; font: 400 14px/1 var(--mono); font-style: normal; color: var(--laton-claro); margin-top: 6px; }
+
+    /* Pasos para cargar */
+    .pasos { list-style: none; counter-reset: paso; padding: 0; margin: 36px 0 0; display: grid; gap: 0; }
+    .pasos li { counter-increment: paso; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--filete); }
+    .pasos li::before { content: counter(paso); font: 400 30px/1 var(--display); color: var(--laton); }
+    .pasos b { font-weight: 400; color: var(--pergamino); }
+    .pasos span { display: block; color: var(--suave); font-size: 16px; margin-top: 2px; }
+    .pegado { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--filete); }
+    .pegado > div { padding: 18px 20px; }
+    .pegado > div + div { border-left: 1px solid var(--filete); }
+    .pegado h3 { font: 400 11px/1 var(--display); letter-spacing: .28em; text-transform: uppercase; color: var(--laton-claro); margin-bottom: 12px; }
+    .pegado pre { margin: 0; font: 300 14px/1.55 var(--mono); white-space: pre-wrap; color: var(--pergamino); }
+    .pegado dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 15px; }
+    .pegado dt { font: 400 12px/1.7 var(--mono); color: var(--suave); }
+    .pegado dd { margin: 0; }
+
+    .lista { list-style: none; padding: 0; margin: 30px 0 0; }
+    .lista li { padding: 16px 0; border-bottom: 1px solid var(--filete); display: grid; grid-template-columns: minmax(0, 15ch) minmax(0, 1fr); gap: 24px; }
+    .lista li b { font: 400 13px/1.6 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--laton-claro); }
+    .lista li span { color: var(--suave); }
+
+    .precio { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 22px; }
+    .precio strong { font: 400 clamp(40px, 6vw, 56px)/1 var(--display); color: var(--laton-claro); }
+    .precio span { color: var(--suave); }
+
+    footer { padding: 40px 0 56px; border-top: 1px solid var(--filete); font: 300 13px/1.6 var(--mono); color: var(--suave); }
+
+    @media (max-width: 720px) {
+      body { font-size: 17px; }
+      .apertura { padding: 48px 0 40px; }
+      .punto, .pegado { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .pegado > div + div { border-left: 0; border-top: 1px solid var(--filete); }
+      .lista li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+<div class="hoja">
+  <header class="tope">
+    <img src="img/logo-rvs.png" width="44" height="44" alt="Relojes Vintage Salta">
+    <span>Relojes Vintage Salta · tu web</span>
+  </header>
+
+  <div class="apertura">
+    <p class="volanta">Para Ignacio · cómo funciona y qué ganás</p>
+    <h1>Tu vitrina abierta las 24 horas</h1>
+    <p>Una web con tu estética, tu stock real y tu WhatsApp, más un panel en el celular para manejarla vos solo. Acá va qué hace cada parte, pensada desde cómo vendés hoy: Instagram, consultas por mensaje y visitas en Zuviría.</p>
+  </div>
+
+  <section>
+    <p class="lado">Lo que ve tu cliente</p>
+    <h2>Llega sabiendo qué quiere y cuánto sale</h2>
+    <p class="intro">En Instagram un reloj se pierde a los tres días entre posteos, y la mitad de los comentarios son "precio?". En la web todo lo disponible está junto, ordenado y con su precio.</p>
+
+    <div class="punto">
+      <div>
+        <h3>La vitrina, siempre al día</h3>
+        <p>Cada reloj con su foto, marca, modelo, medida, movimiento y precio. Se puede <strong>filtrar</strong> por automático, cuerda o cuarzo, por origen suizo o japonés, y <strong>buscar</strong> por nombre: "Omega", "cronógrafo".</p>
+        <span class="gana">Dejás de contestar el mismo precio diez veces por día.</span>
+      </div>
+      <div>
+        <h3>La ficha completa</h3>
+        <p>Tocando un reloj se abre su ficha: calibre, caja, origen y todos los detalles que ya escribís en tus posteos (servicio, cristal zafiro, estuche y manuales).</p>
+        <span class="gana">El que te escribe ya leyó todo y viene a cerrar, no a preguntar.</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="lado">Las consultas</p>
+    <h2>El mensaje te llega armado a WhatsApp</h2>
+    <p class="intro">Cada reloj tiene un botón de consulta. El cliente lo toca y se le abre WhatsApp con un mensaje ya escrito que nombra la pieza y el precio. Solo tiene que mandarlo.</p>
+
+    <div class="punto">
+      <div>
+        <p>Hoy te llega "hola, info del reloj de la foto" y empieza el ida y vuelta de cuál era. Con la web sabés al instante <strong>qué reloj</strong>, <strong>a qué precio lo vio</strong> y que viene de la página.</p>
+        <p>Si el reloj está <strong>reservado</strong>, el botón cambia a "Preguntar si se libera". Si ya se <strong>vendió</strong>, a "Pedir uno parecido".</p>
+        <span class="gana">Contestás más rápido, y un vendido sigue trayendo clientes.</span>
+      </div>
+      <div class="chat" aria-label="Ejemplo del mensaje que llega">
+        <div class="ficha-mini">
+          <img src="img/r18.webp" width="96" height="109" alt="TAG Heuer Carrera Calibre 16, edición Juan Manuel Fangio">
+          <div><b>TAG Heuer</b><span>Carrera Calibre 16 · Edición Juan Manuel Fangio</span><em>USD 2.200</em></div>
+        </div>
+        <p class="chat-cab">Lo que te llega cuando tocan "Consultar por WhatsApp":</p>
+        <div class="burbuja">Hola Ignacio, me interesa el TAG Heuer Carrera Calibre 16 · Edición Juan Manuel Fangio de USD 2.200 que vi en la web. ¿Lo puedo ver o reservar?<time>18:42</time></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="lado">Lo que vendiste</p>
+    <h2>El archivo de vendidos trabaja para vos</h2>
+    <p class="intro">Cuando marcás un reloj como vendido no desaparece: pasa a un archivo aparte, con la foto en sepia y un sello de "Vendido".</p>
+    <div class="punto">
+      <div>
+        <h3>Muestra que vendés de verdad</h3>
+        <p>El que entra por primera vez ve todas las piezas que ya salieron de tu mano. No hace falta decirlo: se ve.</p>
+      </div>
+      <div>
+        <h3>Y trae pedidos</h3>
+        <p>Desde un vendido, el cliente te pide "uno parecido" con el mensaje armado. Te enterás de qué buscan antes de salir a comprar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="lado">Para conseguir stock</p>
+    <h2>"¿Tenés un reloj guardado?"</h2>
+    <p class="intro">Una sección para la gente que quiere vender, permutar o tasar. Completan marca, modelo, si funciona y qué incluye, y el mensaje te llega ordenado a WhatsApp. Ahí mismo te mandan las fotos.</p>
+    <div class="punto">
+      <div class="chat" aria-label="Ejemplo del mensaje de alguien que quiere vender">
+        <p class="chat-cab">Lo que te llega desde "Vendé tu reloj":</p>
+        <div class="burbuja">Hola Ignacio, te escribo desde la web por un reloj:
+• Marca: Longines
+• Quiero: venderlo
+• Estado: funciona
+• Incluye: solo el reloj
+Te mando las fotos por acá.<time>11:05</time></div>
+      </div>
+      <div>
+        <p>Además están las <strong>formas de pago</strong> (pesos, transferencia, dólares, tu reloj como parte de pago y oro), la dirección de Zuviría para coordinar la visita y tu Instagram.</p>
+        <span class="gana">Cada pregunta que ya responde la página es un mensaje menos.</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="lado">Lo que hacés vos</p>
+    <h2>Cargar un reloj lleva un minuto</h2>
+    <p class="intro">Tenés un panel propio que se abre en el navegador del celular, con tu usuario y contraseña. No hay que instalar nada ni saber de computación. Como ya escribís tus descripciones siempre igual, no hace falta tipear nada de nuevo:</p>
+
+    <ol class="pasos">
+      <li><div><b>Tocás "Cargar pieza".</b><span>Está abajo, al alcance del pulgar.</span></div></li>
+      <li><div><b>Pegás el texto del posteo.</b><span>Copiás la descripción que ya hiciste para Instagram y la pegás en el primer recuadro.</span></div></li>
+      <li><div><b>Se completa solo.</b><span>Marca, modelo, medida, calibre, movimiento, origen, precio en dólares o pesos, y los detalles. Le das una mirada por si querés corregir algo.</span></div></li>
+      <li><div><b>Elegís la foto.</b><span>De la galería o sacás una en el momento. La página la achica sola para que cargue rápido.</span></div></li>
+      <li><div><b>Guardás.</b><span>Ya está en la vitrina para todos.</span></div></li>
+    </ol>
+
+    <div class="pegado">
+      <div>
+        <h3>Lo que pegás</h3>
+        <pre>Tissot PRX powermatic 80
+Dial Tiffany
+40 mm de caja
+Maquinaria a la vista
+Cristal zafiro
+Con su estuche y manuales
+970 USD 💵</pre>
+      </div>
+      <div>
+        <h3>Lo que se llena solo</h3>
+        <dl>
+          <dt>Marca</dt><dd>Tissot</dd>
+          <dt>Modelo</dt><dd>PRX powermatic 80</dd>
+          <dt>Movimiento</dt><dd>Automático</dd>
+          <dt>Origen</dt><dd>Suizo</dd>
+          <dt>Caja</dt><dd>40 mm</dd>
+          <dt>Precio</dt><dd>USD 970</dd>
+          <dt>Detalles</dt><dd>Dial Tiffany · maquinaria a la vista · cristal zafiro · estuche y manuales</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="punto">
+      <div>
+        <h3>Vendido o reservado, con un toque</h3>
+        <p>En la lista de tus relojes cada uno tiene tres botones: <strong>Disponible</strong>, <strong>Reservado</strong> y <strong>Vendido</strong>. Lo vendés, tocás "Vendido" y en ese momento cambia en la web.</p>
+        <span class="gana">Nadie te escribe más por un reloj que ya no tenés.</span>
+      </div>
+      <div>
+        <h3>Todo lo demás también</h3>
+        <p>Editar un precio, cambiar una foto o borrar una pieza. Arriba ves cuántos relojes tenés disponibles, reservados y vendidos. Solo vos podés modificar la vitrina.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="lado">Cómo se ve</p>
+    <h2>Hecha con tu marca, no con una plantilla</h2>
+    <ul class="lista">
+      <li><b>Tus colores</b><span>El sepia de tus placas, el plateado de tu logo y el latón de las cajas.</span></li>
+      <li><b>La maquinaria</b><span>Arriba de todo, un movimiento automático visto por el fondo de la caja que marcha todo el tiempo: el volante late a 21.600 alternancias por hora y el rotor se balancea como en la muñeca. Alrededor, grabado, tu lema: Estilo · Historia · Distinción.</span></li>
+      <li><b>En el celular</b><span>Pensada primero para el teléfono, que es por donde entra casi toda tu gente.</span></li>
+      <li><b>En Google</b><span>Al tener dirección propia, la página puede aparecer cuando alguien de Salta busca relojes vintage. Instagram no te da eso.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="lado">Lo que cuesta</p>
+    <h2>Un solo pago, sin cuota mensual</h2>
+    <div class="precio"><strong>USD 200</strong><span>Una vez. Incluye la web, el panel, la carga de tu stock actual y los ajustes que quieras antes de salir.</span></div>
+    <ul class="lista">
+      <li><b>Sin mensualidad</b><span>La página y la base donde se guardan tus relojes van en servicios gratuitos. No pagás alojamiento.</span></li>
+      <li><b>Tu dominio</b><span>La dirección (por ejemplo relojesvintagesalta.com.ar) se registra a tu nombre y la pagás vos directo, una vez por año. Yo me encargo de conectarla.</span></li>
+      <li><b>A tu medida</b><span>Esto es una primera versión. Si querés otra sección, otro orden u otra forma de mostrar las piezas, se ajusta.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="lado">Para salir</p>
+    <h2>Lo que falta para que quede en línea</h2>
+    <ul class="lista">
+      <li><b>El dominio</b><span>Elegir la dirección y registrarla a tu nombre.</span></li>
+      <li><b>Tu acceso</b><span>Te creo el usuario del panel y elegís tu contraseña.</span></li>
+    </ul>
+    <p class="intro">Mientras tanto podés probar la vista previa. Lo que cargues ahí se guarda solo en tu celular, así que podés tocar todo sin miedo.</p>
+    <div class="links">
+      <a class="boton" href="../">Ver la vista previa</a>
+    </div>
+  </section>
+
+  <footer>Relojes Vintage Salta · Zuviría 1810, Salta Capital · diciembre 2026</footer>
+</div>
+</body>
+</html>

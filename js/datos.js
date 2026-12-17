@@ -1,0 +1,116 @@
+/* Capa de datos: Supabase si está configurado, si no el navegador (modo prueba). */
+(function () {
+  const C = window.RVS_CONFIG;
+  const CLAVE = "rvs-stock-v1";
+  const conBase = Boolean(C.supabaseUrl && C.supabaseAnonKey && window.supabase);
+  const sb = conBase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
+  const PESO = { disponible: 0, reservado: 1, vendido: 2 };
+
+  const ordenar = (l) => l.sort((a, b) => (PESO[a.estado] - PESO[b.estado]) || (b.orden - a.orden));
+  const copiaBase = () => window.RVS_STOCK.map((p) => ({ ...p, detalles: [...p.detalles] }));
+
+  function leerLocal() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CLAVE));
+      if (Array.isArray(s) && s.length) return s;
+    } catch (e) { /* sin almacenamiento o datos rotos: se usa el stock de arranque */ }
+    return copiaBase();
+  }
+  function escribirLocal(l) {
+    try { localStorage.setItem(CLAVE, JSON.stringify(l)); }
+    catch (e) { throw new Error("No hay espacio en este navegador para guardar otra foto. Probá con una más liviana."); }
+  }
+
+  const desdeFila = (r) => ({
+    id: r.id, marca: r.marca, modelo: r.modelo, movimiento: r.movimiento, origen: r.origen,
+    caja: r.caja || "", calibre: r.calibre || "", precio: Number(r.precio), moneda: r.moneda,
+    estado: r.estado, detalles: r.detalles || [], foto: r.foto_url || "", orden: Number(r.orden) || 0,
+  });
+  const aFila = (p) => ({
+    marca: p.marca, modelo: p.modelo, movimiento: p.movimiento, origen: p.origen,
+    caja: p.caja || null, calibre: p.calibre || null, precio: p.precio, moneda: p.moneda,
+    estado: p.estado, detalles: p.detalles, foto_url: p.foto || null, orden: p.orden,
+  });
+  const fallar = (error) => { if (error) throw new Error(error.message); };
+
+  window.RVS = {
+    modo: conBase ? "base" : "prueba",
+
+    async listar() {
+      if (!sb) return ordenar(leerLocal());
+      const { data, error } = await sb.from("piezas").select("*");
+      fallar(error);
+      return ordenar(data.map(desdeFila));
+    },
+
+    async guardar(p) {
+      if (!p.orden) p.orden = Math.floor(Date.now() / 1000);
+      if (!sb) {
+        const l = leerLocal();
+        const i = l.findIndex((x) => x.id === p.id);
+        if (i >= 0) l[i] = p; else { p.id = "p" + Date.now(); l.push(p); }
+        escribirLocal(l);
+        return p;
+      }
+      const q = p.id ? sb.from("piezas").update(aFila(p)).eq("id", p.id) : sb.from("piezas").insert(aFila(p));
+      const { data, error } = await q.select().single();
+      fallar(error);
+      return desdeFila(data);
+    },
+
+    async cambiarEstado(id, estado) {
+      if (!sb) {
+        const l = leerLocal();
+        const p = l.find((x) => x.id === id);
+        if (p) { p.estado = estado; escribirLocal(l); }
+        return;
+      }
+      const { error } = await sb.from("piezas").update({ estado }).eq("id", id);
+      fallar(error);
+    },
+
+    async borrar(id) {
+      if (!sb) { escribirLocal(leerLocal().filter((x) => x.id !== id)); return; }
+      const { error } = await sb.from("piezas").delete().eq("id", id);
+      fallar(error);
+    },
+
+    /* Recibe un Blob JPEG ya achicado y devuelve la dirección de la foto. */
+    async subirFoto(blob) {
+      if (!sb) {
+        return await new Promise((ok, mal) => {
+          const r = new FileReader();
+          r.onload = () => ok(r.result);
+          r.onerror = () => mal(new Error("No se pudo leer la foto."));
+          r.readAsDataURL(blob);
+        });
+      }
+      const ruta = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const { error } = await sb.storage.from("piezas").upload(ruta, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+      fallar(error);
+      return sb.storage.from("piezas").getPublicUrl(ruta).data.publicUrl;
+    },
+
+    async sesion() {
+      if (!sb) return { prueba: true };
+      const { data } = await sb.auth.getSession();
+      return data.session;
+    },
+    async entrar(email, clave) {
+      const { error } = await sb.auth.signInWithPassword({ email, password: clave });
+      if (error) throw new Error("El mail o la contraseña no coinciden.");
+    },
+    async salir() { if (sb) await sb.auth.signOut(); },
+
+    reiniciarPrueba() { try { localStorage.removeItem(CLAVE); } catch (e) { /* nada que borrar */ } },
+    alCambiar(fn) { window.addEventListener("storage", (e) => { if (e.key === CLAVE) fn(); }); },
+
+    precio(p) {
+      const n = Number(p.precio).toLocaleString("es-AR");
+      return p.moneda === "ARS" ? `$ ${n}` : `USD ${n}`;
+    },
+    whatsapp(texto) {
+      return `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(texto)}`;
+    },
+  };
+})();

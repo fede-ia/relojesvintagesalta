@@ -1,0 +1,82 @@
+-- Relojes Vintage Salta: base de la vitrina.
+-- Pegalo entero en Supabase > SQL Editor > New query y tocá Run. Se puede correr una sola vez.
+
+-- 1. Piezas
+create table if not exists public.piezas (
+  id          uuid primary key default gen_random_uuid(),
+  marca       text not null,
+  modelo      text not null,
+  movimiento  text not null check (movimiento in ('Automático', 'Cuerda manual', 'Cuarzo')),
+  origen      text not null check (origen in ('Suizo', 'Japonés', 'Otro')),
+  caja        text,
+  calibre     text,
+  precio      numeric(12,2) not null check (precio >= 0),
+  moneda      text not null default 'USD' check (moneda in ('USD', 'ARS')),
+  estado      text not null default 'disponible' check (estado in ('disponible', 'reservado', 'vendido')),
+  detalles    text[] not null default '{}',
+  foto_url    text,
+  orden       bigint not null default extract(epoch from now())::bigint,
+  creado      timestamptz not null default now(),
+  actualizado timestamptz not null default now()
+);
+
+create or replace function public.tocar_actualizado() returns trigger language plpgsql as $$
+begin new.actualizado := now(); return new; end $$;
+drop trigger if exists piezas_actualizado on public.piezas;
+create trigger piezas_actualizado before update on public.piezas for each row execute function public.tocar_actualizado();
+
+-- 2. Quién puede editar: solo los mails cargados en esta tabla
+create table if not exists public.editores (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.editores enable row level security;
+
+create or replace function public.es_editor() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.editores where user_id = auth.uid());
+$$;
+
+-- 3. Seguridad: cualquiera mira la vitrina, solo un editor la cambia
+alter table public.piezas enable row level security;
+drop policy if exists "vitrina publica" on public.piezas;
+drop policy if exists "editor carga" on public.piezas;
+drop policy if exists "editor cambia" on public.piezas;
+drop policy if exists "editor borra" on public.piezas;
+create policy "vitrina publica" on public.piezas for select using (true);
+create policy "editor carga"    on public.piezas for insert to authenticated with check (public.es_editor());
+create policy "editor cambia"   on public.piezas for update to authenticated using (public.es_editor()) with check (public.es_editor());
+create policy "editor borra"    on public.piezas for delete to authenticated using (public.es_editor());
+
+-- 4. Fotos: carpeta pública para mirar, solo un editor sube o borra
+insert into storage.buckets (id, name, public) values ('piezas', 'piezas', true) on conflict (id) do nothing;
+drop policy if exists "fotos editor sube" on storage.objects;
+drop policy if exists "fotos editor cambia" on storage.objects;
+drop policy if exists "fotos editor borra" on storage.objects;
+create policy "fotos editor sube"   on storage.objects for insert to authenticated with check (bucket_id = 'piezas' and public.es_editor());
+create policy "fotos editor cambia" on storage.objects for update to authenticated using (bucket_id = 'piezas' and public.es_editor());
+create policy "fotos editor borra"  on storage.objects for delete to authenticated using (bucket_id = 'piezas' and public.es_editor());
+
+-- 5. Stock de arranque (fotos servidas desde la web, carpeta img/piezas)
+insert into public.piezas (marca, modelo, movimiento, origen, caja, calibre, precio, moneda, estado, detalles, foto_url, orden) values
+  ('TAG Heuer', 'Carrera Calibre 16 · Edición Juan Manuel Fangio', 'Automático', 'Suizo', '41 mm', 'Calibre 16', 2200, 'USD', 'disponible', array['Cronógrafo', 'Cristal de zafiro', 'Maquinaria a la vista', 'Con su estuche y manuales']::text[], 'img/piezas/r18.webp', 20),
+  ('Tissot', 'PRX Powermatic 80 · dial Tiffany', 'Automático', 'Suizo', '40 mm', 'Powermatic 80', 970, 'USD', 'disponible', array['Maquinaria a la vista', 'Cristal de zafiro', 'Con su estuche y manuales']::text[], 'img/piezas/r17.webp', 19),
+  ('Omega', 'Seamaster automático', 'Automático', 'Suizo', '35 mm', 'Calibre 552', 570, 'USD', 'vendido', array['Enchapado en oro', 'Corona sellada', 'Con servicio']::text[], 'img/piezas/r19.webp', 18),
+  ('Rado', 'Clásico cuerda manual', 'Cuerda manual', 'Suizo', '34 mm', null, 450000, 'ARS', 'vendido', array['Caja enchapada en oro', 'Con servicio', 'Modelo unisex']::text[], 'img/piezas/r00.webp', 17),
+  ('Aetos', 'Genève 17 rubíes', 'Cuerda manual', 'Suizo', '36 mm', null, 150, 'USD', 'disponible', array['Enchapado en oro', 'Estado NOS (new old stock)', 'Small seconds', 'De colección']::text[], 'img/piezas/r01.webp', 16),
+  ('Longines', 'Small seconds', 'Cuerda manual', 'Suizo', '35 mm', null, 350, 'USD', 'vendido', array['Con servicio', 'Pieza suiza']::text[], 'img/piezas/r02.webp', 15),
+  ('Luminox', 'Navy SEALs', 'Cuarzo', 'Suizo', '43 mm', null, 300, 'USD', 'vendido', array['Cristal reforzado', 'Bisel giratorio', 'Corona a rosca']::text[], 'img/piezas/r03.webp', 14),
+  ('Seiko', 'Dolce tipo Tank', 'Cuarzo', 'Japonés', '25 × 33 mm', null, 290, 'USD', 'vendido', array['Pieza de los años 80', 'Malla de cuero genuino']::text[], 'img/piezas/r04.webp', 13),
+  ('Tissot', 'Supersport Chrono', 'Cuarzo', 'Suizo', '45 mm', null, 500, 'USD', 'disponible', array['Cristal de zafiro', 'Full set, todo original', 'Bisel fijo con escala taquimétrica']::text[], 'img/piezas/r05.webp', 12),
+  ('Hamilton', 'Khaki Air Race GMT', 'Automático', 'Suizo', '42 mm', null, 550, 'USD', 'vendido', array['Triple corona enroscada', 'Función GMT', 'Maquinaria a la vista', 'Malla de cuero genuino']::text[], 'img/piezas/r06.webp', 11),
+  ('Longines', 'Présence', 'Cuarzo', 'Suizo', '34 mm', null, 350, 'USD', 'disponible', array['Cristal de zafiro', 'Corona sellada', 'Hebilla original', 'Full set: estuche, tarjeta y manuales']::text[], 'img/piezas/r07.webp', 10),
+  ('Favre-Leuba', 'Daymatic', 'Automático', 'Suizo', '36 mm', null, 350, 'USD', 'vendido', array['Calendario de pase rápido', 'Todo original', 'Con servicio reciente', 'Muy difícil de ver en Argentina']::text[], 'img/piezas/r08.webp', 9),
+  ('Orient', 'Calendario perpetuo', 'Automático', 'Japonés', '42 mm', null, 200, 'USD', 'disponible', array['27 rubíes', 'Con servicio reciente', 'Pieza de colección']::text[], 'img/piezas/r09.webp', 8),
+  ('Hamilton', 'Khaki Navy GMT', 'Automático', 'Suizo', '42 mm', null, 550, 'USD', 'vendido', array['Cristal de zafiro', 'Triple corona a rosca', 'Bisel giratorio interno']::text[], 'img/piezas/r10.webp', 7),
+  ('Tissot', 'Quadrato Chronograph', 'Cuarzo', 'Suizo', '39 mm', null, 350, 'USD', 'vendido', array['Cristal de zafiro', 'Dial con subesferas']::text[], 'img/piezas/r11.webp', 6),
+  ('Seiko', '5 Sports', 'Automático', 'Japonés', '40 mm', null, 350, 'USD', 'disponible', array['Doble calendario de pase rápido', 'Bisel giratorio', 'Maquinaria a la vista', 'Todo original, con estuche']::text[], 'img/piezas/r12.webp', 5),
+  ('TAG Heuer', 'Formula 1', 'Cuarzo', 'Suizo', '43 mm', null, 700, 'USD', 'vendido', array['Cristal de zafiro', 'Bisel giratorio', 'Corona a rosca']::text[], 'img/piezas/r13.webp', 4),
+  ('Timex', 'Triple calendario · fase lunar', 'Cuarzo', 'Otro', '34 mm', null, 150, 'USD', 'vendido', array['Años 90', 'Triple calendario', 'Fase lunar']::text[], 'img/piezas/r14.webp', 3),
+  ('Tissot', 'Gentleman Quartz', 'Cuarzo', 'Suizo', '40 mm', null, 300, 'USD', 'vendido', array['Todo original', 'Cristal de zafiro']::text[], 'img/piezas/r15.webp', 2),
+  ('Luminox', 'Leatherback Sea Turtle Giant', 'Cuarzo', 'Suizo', '44 mm', 'Ronda (suizo)', 300, 'USD', 'vendido', array['Bisel giratorio', 'Todo original con estuche']::text[], 'img/piezas/r16.webp', 1);
+
+-- 6. Después de crear el usuario de Ignacio (Authentication > Users > Add user), corré esto con su mail:
+-- insert into public.editores (user_id) select id from auth.users where email = 'MAIL_DE_IGNACIO';

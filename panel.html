@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Panel de la vitrina · Relojes Vintage Salta</title>
+  <meta name="claude:search" content="Panel para el celular de una relojería: lista de relojes con selector disponible, reservado o vendido, y una hoja para cargar una pieza pegando el texto del posteo de Instagram y eligiendo la foto. Es un mini administrador de stock.">
+  <meta name="description" content="Panel para cargar relojes y cambiar su estado desde el celular. Lo que se marca acá se ve en la web al instante.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1b120c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/marca/logo-rvs.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=DM+Mono:wght@300;400&family=Spectral:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/sitio.css">
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body class="panel">
+
+<p class="aviso-prueba" id="aviso-prueba" hidden>Vista previa: lo que cargues se guarda solo en este celular. Cuando quede publicado, se ve en la web para todos. <button type="button" id="reiniciar">Volver al stock original</button></p>
+
+<section class="entrar" id="entrar" hidden aria-labelledby="entrar-titulo">
+  <img src="img/marca/logo-rvs.png" width="96" height="96" alt="Relojes Vintage Salta">
+  <h1 id="entrar-titulo">Panel de la vitrina</h1>
+  <form class="form" id="form-entrar">
+    <label>Mail<input type="email" name="email" autocomplete="username" required></label>
+    <label>Contraseña<input type="password" name="clave" autocomplete="current-password" required></label>
+    <button class="boton" type="submit">Entrar</button>
+    <p class="error" id="error-entrar" role="alert"></p>
+  </form>
+</section>
+
+<div class="app" id="app" hidden>
+  <header class="p-tope">
+    <img src="img/marca/logo-rvs.png" width="44" height="44" alt="">
+    <div>
+      <h1 class="p-hola">Hola, Ignacio</h1>
+      <p class="p-sub" id="p-sub">Tu vitrina</p>
+    </div>
+    <a class="p-ver" href="index.html">Ver la web</a>
+    <button type="button" class="p-salir" id="salir" hidden>Salir</button>
+  </header>
+
+  <section class="p-resumen" aria-label="Resumen del stock">
+    <p><strong id="r-disp">0</strong>disponibles</p>
+    <p><strong id="r-res">0</strong>reservadas</p>
+    <p><strong id="r-vend">0</strong>vendidas</p>
+  </section>
+
+  <div class="p-tabs" role="group" aria-label="Qué piezas ver">
+    <button type="button" data-tab="vitrina" aria-pressed="true">En vitrina</button>
+    <button type="button" data-tab="vendido" aria-pressed="false">Vendidas</button>
+  </div>
+  <label class="p-buscar"><span class="visualmente-oculto">Buscar una pieza</span>
+    <input type="search" id="p-buscar" placeholder="Buscar por marca o modelo" autocomplete="off">
+  </label>
+
+  <ul class="p-lista" id="lista"></ul>
+
+  <button type="button" class="p-nueva" id="nueva">+ Cargar pieza</button>
+</div>
+
+<dialog class="hoja" id="hoja" aria-labelledby="hoja-titulo">
+  <form class="form" id="form-pieza">
+    <div class="hoja-cabeza">
+      <h2 id="hoja-titulo">Cargar pieza</h2>
+      <button type="button" class="hoja-cerrar" data-cerrar aria-label="Cerrar sin guardar">×</button>
+    </div>
+    <div class="pegar" id="pegar-bloque">
+      <label for="pegar">Pegá el texto del posteo</label>
+      <textarea id="pegar" rows="3" placeholder="Copiá la descripción del reloj en Instagram y pegala acá: se completa todo solo."></textarea>
+      <p class="pegar-ok" id="pegar-ok" aria-live="polite"></p>
+    </div>
+    <label class="foto-campo">
+      <img id="foto-vista" alt="Vista previa de la foto" width="580" height="660" hidden>
+      <span id="foto-texto">Elegir foto de la galería o sacar una</span>
+      <input type="file" name="foto" id="foto" accept="image/*">
+    </label>
+    <div class="fila">
+      <label>Marca<input name="marca" required placeholder="Omega"></label>
+      <label>Modelo<input name="modelo" required placeholder="Seamaster automático"></label>
+    </div>
+    <div class="fila">
+      <label>Movimiento
+        <select name="movimiento"><option>Automático</option><option>Cuerda manual</option><option>Cuarzo</option></select>
+      </label>
+      <label>Origen
+        <select name="origen"><option>Suizo</option><option>Japonés</option><option>Otro</option></select>
+      </label>
+    </div>
+    <div class="fila">
+      <label>Caja<input name="caja" placeholder="38 mm"></label>
+      <label>Calibre<input name="calibre" placeholder="Si lo sabés"></label>
+    </div>
+    <div class="fila">
+      <label>Precio<input name="precio" type="number" inputmode="decimal" min="0" step="any" required placeholder="350"></label>
+      <label>Moneda
+        <select name="moneda"><option value="USD">Dólares (USD)</option><option value="ARS">Pesos ($)</option></select>
+      </label>
+    </div>
+    <label>Estado
+      <select name="estado"><option value="disponible">Disponible</option><option value="reservado">Reservado</option><option value="vendido">Vendido</option></select>
+    </label>
+    <label>Detalles, uno por línea<textarea name="detalles" rows="4" placeholder="Con servicio&#10;Cristal de zafiro&#10;Con su estuche"></textarea></label>
+    <button class="boton" type="submit" id="guardar">Guardar pieza</button>
+    <button type="button" class="p-borrar" id="borrar" hidden>Borrar esta pieza</button>
+  </form>
+</dialog>
+
+<div class="p-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/stock-inicial.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/leer-posteo.js"></script>
+<script src="js/panel.js"></script>
+</body>
+</html>
