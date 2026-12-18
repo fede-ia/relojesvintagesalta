@@ -84,3 +84,43 @@ insert into public.piezas (marca, modelo, movimiento, origen, caja, calibre, pre
 
 -- 6. Después de crear el usuario de Ignacio (Authentication > Users > Add user), corré esto con su mail:
 -- insert into public.editores (user_id) select id from auth.users where email = 'MAIL_DE_IGNACIO';
+
+-- 6. Referencias y clientes: fotos con un texto corto, que el editor suma y ordena desde el panel
+create table if not exists public.comunidad (
+  id       uuid primary key default gen_random_uuid(),
+  seccion  text not null check (seccion in ('referencia', 'cliente')),
+  foto_url text not null,
+  texto    text,
+  orden    bigint not null default (extract(epoch from now()) * 1000)::bigint,
+  creado   timestamptz not null default now()
+);
+alter table public.comunidad enable row level security;
+drop policy if exists "comunidad publica" on public.comunidad;
+drop policy if exists "comunidad editor carga" on public.comunidad;
+drop policy if exists "comunidad editor cambia" on public.comunidad;
+drop policy if exists "comunidad editor borra" on public.comunidad;
+create policy "comunidad publica"       on public.comunidad for select using (true);
+create policy "comunidad editor carga"  on public.comunidad for insert to authenticated with check (public.es_editor());
+create policy "comunidad editor cambia" on public.comunidad for update to authenticated using (public.es_editor()) with check (public.es_editor());
+create policy "comunidad editor borra"  on public.comunidad for delete to authenticated using (public.es_editor());
+
+-- Las de arranque (capturas de las historias destacadas), solo si la tabla está vacía
+insert into public.comunidad (seccion, foto_url, texto, orden)
+select * from (values
+  ('referencia', 'img/comunidad/r01.webp', '“Estos dos más el Omega le regalé a mi hermana”', 100),
+  ('referencia', 'img/comunidad/r02.webp', '“Llegó la máquina. Hermoso reloj”', 99),
+  ('referencia', 'img/comunidad/r03.webp', '“Ya llegó el reloj… muy bueno el Seiko, tremendo”', 98),
+  ('referencia', 'img/comunidad/r04.webp', 'Mariana: “Hermoso, justo a medida para mi muñeca”', 97),
+  ('referencia', 'img/comunidad/r05.webp', 'Damián: “Llegó el Tissot a Ushuaia… está excelente”', 96),
+  ('referencia', 'img/comunidad/r06.webp', 'Sebastián: “Recibido, hermoso”', 95),
+  ('referencia', 'img/comunidad/r07.webp', 'De Salta a Ushuaia: Damián volvió a confiar', 94),
+  ('referencia', 'img/comunidad/r08.webp', '“Está hermoso el reloj”', 93),
+  ('referencia', 'img/comunidad/r09.webp', '“Me llegó el reloj. Es hermoso”', 92),
+  ('referencia', 'img/comunidad/r10.webp', '“Hermoso el Orient”', 91),
+  ('cliente', 'img/comunidad/c01.webp', 'Sergio volvió a comprar: se llevó un Victorinox', 90),
+  ('cliente', 'img/comunidad/c02.webp', 'Gabriel se lleva una pieza suiza', 89),
+  ('cliente', 'img/comunidad/c03.webp', 'Román se llevó un Orient automático nuevo, full set', 88),
+  ('cliente', 'img/comunidad/c04.webp', 'Clientes que nos eligen y se van conformes', 87),
+  ('cliente', 'img/comunidad/c05.webp', 'Operaciones de última hora', 86)
+) as v(seccion, foto_url, texto, orden)
+where not exists (select 1 from public.comunidad);

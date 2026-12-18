@@ -42,6 +42,12 @@
     <button type="button" class="p-salir" id="salir" hidden>Salir</button>
   </header>
 
+  <div class="p-vistas" role="group" aria-label="Qué querés cargar">
+    <button type="button" data-vista="relojes" aria-pressed="true">Relojes</button>
+    <button type="button" data-vista="comunidad" aria-pressed="false">Referencias y clientes</button>
+  </div>
+
+  <div id="vista-relojes">
   <section class="p-resumen" aria-label="Resumen del stock">
     <p><strong id="r-disp">0</strong>disponibles</p>
     <p><strong id="r-res">0</strong>reservadas</p>
@@ -59,6 +65,21 @@
   <ul class="p-lista" id="lista"></ul>
 
   <button type="button" class="p-nueva" id="nueva">+ Cargar pieza</button>
+  </div>
+
+  <div id="vista-comunidad" hidden>
+    <p class="c-ayuda">Lo que subas acá aparece en la web, en los desplegables de Referencias y de Clientes. La de arriba a la izquierda es la primera que se ve. Lo que escribas debajo de cada foto se guarda solo.</p>
+    <section class="c-grupo" data-seccion="referencia" aria-labelledby="c-referencia">
+      <h2 id="c-referencia">Referencias <span class="c-n"></span></h2>
+      <p class="c-que">Capturas de mensajes de quienes recibieron su reloj.</p>
+      <ul class="c-lista"></ul>
+    </section>
+    <section class="c-grupo" data-seccion="cliente" aria-labelledby="c-cliente">
+      <h2 id="c-cliente">Clientes <span class="c-n"></span></h2>
+      <p class="c-que">Fotos de clientes con su pieza.</p>
+      <ul class="c-lista"></ul>
+    </section>
+  </div>
 </div>
 
 <dialog class="hoja" id="hoja" aria-labelledby="hoja-titulo">
@@ -113,6 +134,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/stock-inicial.js"></script>
+<script src="js/comunidad-inicial.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/leer-posteo.js"></script>
 <script src="js/panel.js"></script>

@@ -4,10 +4,11 @@ Sitio estático (HTML, CSS y JS sin compilar) con Supabase como base. No paga ho
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | La web pública: portada con el Omega Seamaster y sus agujas en hora, vitrina, formas de pago, "vendé tu reloj" y contacto |
-| `panel.html` | El panel de Ignacio para el celular: cargar piezas con foto y marcarlas disponible, reservada o vendida |
+| `index.html` | La web pública: portada con el Omega Seamaster y sus agujas en hora, vitrina, referencias y clientes (desplegables), formas de pago, "vendé tu reloj" y contacto |
+| `panel.html` | El panel de Ignacio para el celular: cargar piezas con fotos y marcarlas disponible, reservada o vendida; y sumar, ordenar o quitar fotos de referencias y clientes |
 | `js/config.js` | Datos del negocio y las dos claves de Supabase |
 | `js/stock-inicial.js` | Las 20 piezas tomadas de su Instagram (16/12/2026) |
+| `js/comunidad-inicial.js` | Las 10 referencias y 5 fotos de clientes de arranque, recortadas de sus historias destacadas (`img/comunidad/`) |
 | `supabase/esquema.sql` | Tabla, seguridad, carpeta de fotos y carga inicial |
 
 ## Cómo funciona sin la base

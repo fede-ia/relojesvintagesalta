@@ -30,6 +30,7 @@
   </a>
   <nav class="nav" aria-label="Secciones">
     <a href="#vitrina">Vitrina</a>
+    <a href="#referencias">Referencias</a>
     <a href="#pagos">Formas de pago</a>
     <a href="#vender">Vendé tu reloj</a>
     <a href="#visita">Visitanos</a>
@@ -126,6 +127,26 @@
     <div class="grilla" id="grilla"></div>
   </section>
 
+  <section class="confianza" id="referencias" aria-labelledby="confianza-titulo" hidden>
+    <h2 id="confianza-titulo">Referencias y clientes</h2>
+    <details class="desplegable" data-seccion="referencia" hidden>
+      <summary>
+        <span class="d-texto"><span class="d-tit">Referencias</span><span class="d-sub">Lo que escriben cuando les llega el reloj</span></span>
+        <span class="d-mini" aria-hidden="true"></span>
+        <span class="d-cuenta"></span>
+      </summary>
+      <ul class="tira"></ul>
+    </details>
+    <details class="desplegable" data-seccion="cliente" hidden>
+      <summary>
+        <span class="d-texto"><span class="d-tit">Clientes</span><span class="d-sub">Con su pieza nueva</span></span>
+        <span class="d-mini" aria-hidden="true"></span>
+        <span class="d-cuenta"></span>
+      </summary>
+      <ul class="tira"></ul>
+    </details>
+  </section>
+
   <section class="pagos" id="pagos" aria-labelledby="pagos-titulo">
     <h2 id="pagos-titulo">Cómo se paga</h2>
     <ul class="medios">
@@ -197,12 +218,23 @@
 </footer>
 
 <dialog class="ficha" id="ficha" aria-labelledby="ficha-titulo"></dialog>
+<dialog class="visor" id="visor" aria-label="Fotos de referencias y clientes">
+  <button type="button" class="visor-cerrar" data-cerrar aria-label="Cerrar">×</button>
+  <div class="visor-carril" id="visor-carril" tabindex="0"></div>
+  <div class="visor-pie">
+    <button type="button" data-mover="-1" aria-label="Foto anterior">‹</button>
+    <span id="visor-n" aria-live="polite"></span>
+    <button type="button" data-mover="1" aria-label="Foto siguiente">›</button>
+  </div>
+</dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/stock-inicial.js"></script>
+<script src="js/comunidad-inicial.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/reloj.js"></script>
 <script src="js/catalogo.js"></script>
+<script src="js/comunidad.js"></script>
 </body>
 </html>

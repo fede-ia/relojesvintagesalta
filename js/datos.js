@@ -2,6 +2,7 @@
 (function () {
   const C = window.RVS_CONFIG;
   const CLAVE = "rvs-stock-v1";
+  const CLAVE_COM = "rvs-comunidad-v1";
   const conBase = Boolean(C.supabaseUrl && C.supabaseAnonKey && window.supabase);
   const sb = conBase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
   const PESO = { disponible: 0, reservado: 1, vendido: 2 };
@@ -38,8 +39,65 @@
   });
   const fallar = (error) => { if (error) throw new Error(error.message); };
 
+  /* Referencias y clientes: fotos con un texto corto, en dos secciones */
+  const ordenarCom = (l) => l.sort((a, b) => b.orden - a.orden);
+  function leerCom() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CLAVE_COM));
+      if (Array.isArray(s)) return s;
+    } catch (e) { /* sin almacenamiento o datos rotos: se usan las de arranque */ }
+    return (window.RVS_COMUNIDAD || []).map((x) => ({ ...x }));
+  }
+  function escribirCom(l) {
+    try { localStorage.setItem(CLAVE_COM, JSON.stringify(l)); }
+    catch (e) { throw new Error("No hay espacio en este navegador para guardar otra foto. Probá con una más liviana."); }
+  }
+  const desdeFilaCom = (r) => ({ id: r.id, seccion: r.seccion, foto: r.foto_url, texto: r.texto || "", orden: Number(r.orden) || 0 });
+
+  const comunidad = {
+    async listar() {
+      if (!sb) return ordenarCom(leerCom());
+      const { data, error } = await sb.from("comunidad").select("*");
+      fallar(error);
+      return ordenarCom(data.map(desdeFilaCom));
+    },
+    /* Suma una foto nueva adelante de su sección */
+    async sumar(seccion, foto) {
+      const item = { seccion, foto, texto: "", orden: Date.now() };
+      if (!sb) {
+        const l = leerCom();
+        item.id = "m" + item.orden + Math.random().toString(36).slice(2, 6);
+        l.push(item);
+        escribirCom(l);
+        return item;
+      }
+      const { data, error } = await sb.from("comunidad").insert({ seccion, foto_url: foto, texto: null, orden: item.orden }).select().single();
+      fallar(error);
+      return desdeFilaCom(data);
+    },
+    async cambiar(id, cambios) {
+      if (!sb) {
+        const l = leerCom();
+        const x = l.find((i) => i.id === id);
+        if (x) { Object.assign(x, cambios); escribirCom(l); }
+        return;
+      }
+      const fila = {};
+      if ("texto" in cambios) fila.texto = cambios.texto || null;
+      if ("orden" in cambios) fila.orden = cambios.orden;
+      const { error } = await sb.from("comunidad").update(fila).eq("id", id);
+      fallar(error);
+    },
+    async borrar(id) {
+      if (!sb) { escribirCom(leerCom().filter((x) => x.id !== id)); return; }
+      const { error } = await sb.from("comunidad").delete().eq("id", id);
+      fallar(error);
+    },
+  };
+
   window.RVS = {
     modo: conBase ? "base" : "prueba",
+    comunidad,
 
     async listar() {
       if (!sb) return ordenar(leerLocal());
@@ -108,8 +166,8 @@
     },
     async salir() { if (sb) await sb.auth.signOut(); },
 
-    reiniciarPrueba() { try { localStorage.removeItem(CLAVE); } catch (e) { /* nada que borrar */ } },
-    alCambiar(fn) { window.addEventListener("storage", (e) => { if (e.key === CLAVE) fn(); }); },
+    reiniciarPrueba() { try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_COM); } catch (e) { /* nada que borrar */ } },
+    alCambiar(fn) { window.addEventListener("storage", (e) => { if (e.key === CLAVE || e.key === CLAVE_COM) fn(); }); },
 
     precio(p) {
       const n = Number(p.precio).toLocaleString("es-AR");

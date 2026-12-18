@@ -84,6 +84,143 @@
   }));
   $("p-buscar").addEventListener("input", (e) => { texto = e.target.value.trim().toLowerCase(); pintar(); });
 
+  /* Pestañas: relojes o referencias y clientes */
+  document.querySelectorAll(".p-vistas button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".p-vistas button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $("vista-relojes").hidden = b.dataset.vista !== "relojes";
+    $("vista-comunidad").hidden = b.dataset.vista !== "comunidad";
+    $("p-sub").textContent = b.dataset.vista === "relojes" ? "Tu vitrina" : "Referencias y clientes";
+    if (b.dataset.vista === "comunidad") cargarComunidad();
+  }));
+
+  /* Referencias y clientes */
+  let comunidad = [];
+  const deSeccion = (sec) => comunidad.filter((x) => x.seccion === sec);
+
+  function pintarComunidad() {
+    document.querySelectorAll(".c-grupo").forEach((g) => {
+      const sec = g.dataset.seccion;
+      const l = deSeccion(sec);
+      g.querySelector(".c-n").textContent = `(${l.length})`;
+      g.querySelector(".c-lista").innerHTML = `<li class="c-sumar"><b>+</b>Sumar fotos
+          <input type="file" accept="image/*" multiple data-sumar="${sec}" aria-label="Sumar fotos a ${sec === "cliente" ? "Clientes" : "Referencias"}"></li>` +
+        l.map((x, i) => `<li class="c-item" data-id="${esc(x.id)}">
+          <div class="c-foto"><img src="${esc(x.foto)}" alt="Foto ${i + 1}" width="610" height="960" loading="lazy">
+            <button type="button" class="c-quitar" data-quitar aria-label="Quitar la foto ${i + 1}">×</button></div>
+          <textarea class="c-texto" rows="2" maxlength="140" placeholder="Texto debajo (opcional)" aria-label="Texto de la foto ${i + 1}">${esc(x.texto)}</textarea>
+          <div class="c-mover">
+            <button type="button" data-mover="-1" aria-label="Mover la foto ${i + 1} antes"${i ? "" : " disabled"}>← Antes</button>
+            <button type="button" data-mover="1" aria-label="Mover la foto ${i + 1} después"${i < l.length - 1 ? "" : " disabled"}>Después →</button>
+          </div>
+        </li>`).join("");
+    });
+  }
+
+  async function cargarComunidad() {
+    try {
+      comunidad = await R.comunidad.listar();
+      pintarComunidad();
+    } catch (err) {
+      avisar("No se pudieron cargar las referencias. Revisá la conexión.", true);
+    }
+  }
+
+  /* Las capturas de pantalla son largas: se achican sin recortar */
+  function achicarEntera(archivo, maxAncho, maxAlto, calidad) {
+    return new Promise((ok, mal) => {
+      const img = new Image();
+      const url = URL.createObjectURL(archivo);
+      img.onload = () => {
+        const escala = Math.min(1, maxAncho / img.naturalWidth, maxAlto / img.naturalHeight);
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * escala);
+        c.height = Math.round(img.naturalHeight * escala);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob((b) => (b ? ok(b) : mal(new Error("No se pudo procesar la foto."))), "image/jpeg", calidad);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); mal(new Error("Ese archivo no es una foto que se pueda abrir.")); };
+      img.src = url;
+    });
+  }
+
+  const vistaCom = $("vista-comunidad");
+  vistaCom.addEventListener("change", async (e) => {
+    const input = e.target.closest("[data-sumar]");
+    if (!input || !input.files.length) return;
+    const sec = input.dataset.sumar;
+    const archivos = [...input.files];
+    input.closest(".c-sumar").classList.add("subiendo");
+    let listas = 0;
+    for (const archivo of archivos) {
+      try {
+        const blob = R.modo === "base" ? await achicarEntera(archivo, 720, 1600, 0.82) : await achicarEntera(archivo, 480, 1066, 0.7);
+        const foto = await R.subirFoto(blob);
+        comunidad.unshift(await R.comunidad.sumar(sec, foto));
+        listas += 1;
+      } catch (err) {
+        avisar(err.message, true);
+        break;
+      }
+    }
+    pintarComunidad();
+    if (listas) avisar(listas === 1 ? "Foto sumada a la web" : `${listas} fotos sumadas a la web`);
+  });
+
+  vistaCom.addEventListener("focusout", async (e) => {
+    const t = e.target.closest(".c-texto");
+    if (!t) return;
+    const x = comunidad.find((i) => i.id === t.closest(".c-item").dataset.id);
+    const nuevo = t.value.trim();
+    if (!x || nuevo === x.texto) return;
+    try {
+      await R.comunidad.cambiar(x.id, { texto: nuevo });
+      x.texto = nuevo;
+      avisar("Texto guardado");
+    } catch (err) {
+      avisar("No se guardó el texto. Revisá la conexión.", true);
+    }
+  });
+
+  vistaCom.addEventListener("click", async (e) => {
+    const item = e.target.closest(".c-item");
+    if (!item) return;
+    const x = comunidad.find((i) => i.id === item.dataset.id);
+    if (!x) return;
+    const q = e.target.closest("[data-quitar]");
+    if (q) {
+      if (!q.classList.contains("seguro")) {
+        q.classList.add("seguro");
+        q.textContent = "¿Quitar?";
+        setTimeout(() => { q.classList.remove("seguro"); q.textContent = "×"; }, 3000);
+        return;
+      }
+      try {
+        await R.comunidad.borrar(x.id);
+        comunidad = comunidad.filter((i) => i !== x);
+        pintarComunidad();
+        avisar("Foto quitada de la web");
+      } catch (err) {
+        avisar("No se pudo quitar. Revisá la conexión.", true);
+      }
+      return;
+    }
+    const m = e.target.closest("[data-mover]");
+    if (!m) return;
+    const l = deSeccion(x.seccion);
+    const otro = l[l.indexOf(x) + Number(m.dataset.mover)];
+    if (!otro) return;
+    [x.orden, otro.orden] = [otro.orden, x.orden];
+    comunidad.sort((a, b) => b.orden - a.orden);
+    pintarComunidad();
+    try {
+      await R.comunidad.cambiar(x.id, { orden: x.orden });
+      await R.comunidad.cambiar(otro.id, { orden: otro.orden });
+    } catch (err) {
+      avisar("No se guardó el orden. Revisá la conexión.", true);
+    }
+  });
+
   /* Hoja para cargar o editar */
   const form = $("form-pieza");
   const hoja = $("hoja");
@@ -259,7 +396,7 @@
     }
   });
   $("salir").addEventListener("click", async () => { await R.salir(); location.reload(); });
-  $("reiniciar").addEventListener("click", () => { R.reiniciarPrueba(); cargar(); avisar("Volvió el stock original"); });
+  $("reiniciar").addEventListener("click", () => { R.reiniciarPrueba(); cargar(); if (!$("vista-comunidad").hidden) cargarComunidad(); avisar("Volvió el stock original"); });
 
   function mostrarApp() {
     $("entrar").hidden = true;
@@ -270,7 +407,7 @@
   (async () => {
     if (R.modo === "prueba") {
       $("aviso-prueba").hidden = false;
-      R.alCambiar(cargar);
+      R.alCambiar(() => { cargar(); if (!$("vista-comunidad").hidden) cargarComunidad(); });
       mostrarApp();
       return;
     }
