@@ -90,6 +90,10 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; l
 }
 .lema { font: 400 12px/1 var(--display); letter-spacing: .42em; text-transform: uppercase; color: var(--laton-claro); margin: 22px 0 0; }
 .bajada { font-size: 18px; max-width: 44ch; color: var(--pergamino-suave); margin: 24px 0 0; }
+.trayectoria { list-style: none; display: flex; flex-wrap: wrap; gap: 0; margin: 28px 0 0; padding: 0; }
+.trayectoria li { display: flex; align-items: baseline; gap: 8px; padding: 0 22px; font: 400 11px/1.4 var(--display); letter-spacing: .26em; text-transform: uppercase; color: var(--pergamino-suave); border-left: 1px solid rgba(194, 147, 79, .4); }
+.trayectoria li:first-child { padding-left: 0; border-left: 0; }
+.trayectoria strong { font: 400 26px/1 var(--display); letter-spacing: .04em; color: var(--laton-claro); }
 .acciones { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
 
 .portada-maquina { margin: 0; }
@@ -127,7 +131,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; l
   background: transparent; color: inherit; border: 0; border-radius: 0; overflow: hidden;
 }
 .pieza-abrir:hover .pieza-modelo { color: var(--laton-claro); }
-.foto { display: block; aspect-ratio: 580 / 660; overflow: hidden; background: #120c08; outline: 1px solid rgba(194, 147, 79, .18); outline-offset: -1px; }
+.foto { position: relative; display: block; aspect-ratio: 580 / 660; overflow: hidden; background: #120c08; outline: 1px solid rgba(194, 147, 79, .18); outline-offset: -1px; }
 .foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
 .pieza-abrir:hover .foto img { transform: scale(1.03); }
 .pieza-texto { display: grid; gap: 5px; padding: 16px 2px 0; }
@@ -154,8 +158,15 @@ s { color: var(--pergamino-suave); }
 .ficha { width: min(940px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid rgba(194, 147, 79, .45); border-radius: 0; background: var(--tabaco); color: var(--pergamino); }
 .ficha::backdrop { background: rgba(10, 6, 3, .8); }
 .ficha-cuerpo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.ficha-foto { position: relative; background: #120c08; }
-.ficha-foto img { width: 100%; height: 100%; object-fit: cover; }
+.ficha-foto { position: relative; background: #120c08; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.carril { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; min-height: 0; }
+.carril::-webkit-scrollbar { display: none; }
+.carril img { flex: 0 0 100%; width: 100%; height: 100%; aspect-ratio: 580 / 660; object-fit: cover; scroll-snap-align: start; }
+.miniaturas { display: flex; gap: 6px; padding: 8px; overflow-x: auto; background: #120c08; }
+.miniaturas button { flex: 0 0 auto; padding: 0; border: 0; background: none; cursor: pointer; opacity: .55; outline: 1px solid transparent; outline-offset: 1px; transition: opacity .2s; }
+.miniaturas button[aria-current="true"] { opacity: 1; outline-color: var(--laton); }
+.miniaturas img { width: 46px; height: 52px; object-fit: cover; display: block; }
+.cuantas { position: absolute; left: 8px; bottom: 8px; padding: 5px 8px; font: 400 11px/1 var(--mono); color: var(--pergamino); background: rgba(18, 12, 8, .78); }
 .ficha-texto { padding: 40px 34px 34px; display: grid; align-content: start; gap: 14px; }
 .ficha-texto h2 { font-size: 28px; font-weight: 400; text-transform: none; letter-spacing: 0; line-height: 1.15; }
 .ficha-precio { font: 400 20px/1 var(--mono); color: var(--laton-claro); margin: 4px 0 6px; }
@@ -205,7 +216,7 @@ s { color: var(--pergamino-suave); }
   .portada-maquina { order: -1; width: min(100%, 400px); justify-self: center; }
   .vender { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 64px 20px; }
   .ficha-cuerpo { grid-template-columns: minmax(0, 1fr); }
-  .ficha-foto img { max-height: 52vh; }
+  .carril img { max-height: 52vh; }
 }
 @media (max-width: 560px) {
   body { font-size: 16px; }

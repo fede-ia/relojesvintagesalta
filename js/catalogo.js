@@ -40,7 +40,7 @@
     const vendido = p.estado === "vendido";
     return `<article class="pieza es-${esc(p.estado)}">
       <button type="button" class="pieza-abrir" data-id="${esc(p.id)}" aria-label="Ver la ficha del ${esc(p.marca)} ${esc(p.modelo)}">
-        <span class="foto"><img src="${esc(p.foto)}" alt="${esc(p.marca)} ${esc(p.modelo)}" width="580" height="660" loading="lazy" decoding="async"></span>
+        <span class="foto"><img src="${esc(p.foto)}" alt="${esc(p.marca)} ${esc(p.modelo)}" width="580" height="660" loading="lazy" decoding="async">${p.fotos.length > 1 ? `<span class="cuantas">${p.fotos.length} fotos</span>` : ""}</span>
         ${p.estado !== "disponible" ? `<span class="sello">${ETIQUETA[p.estado]}</span>` : ""}
         <span class="pieza-texto">
           <span class="pieza-marca">${esc(p.marca)}</span>
@@ -83,8 +83,11 @@
       .map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("");
 
     ficha.innerHTML = `<div class="ficha-cuerpo es-${esc(p.estado)}">
-      <div class="ficha-foto"><img src="${esc(p.foto)}" alt="${esc(p.marca)} ${esc(p.modelo)}" width="580" height="660">
-        ${p.estado !== "disponible" ? `<span class="sello">${ETIQUETA[p.estado]}</span>` : ""}</div>
+      <div class="ficha-foto">
+        <div class="carril" tabindex="0" aria-label="Fotos del ${esc(p.marca)} ${esc(p.modelo)}">${p.fotos.map((f, i) => `<img src="${esc(f)}" alt="${esc(p.marca)} ${esc(p.modelo)}, foto ${i + 1} de ${p.fotos.length}" width="580" height="660"${i ? ` loading="lazy"` : ""}>`).join("")}</div>
+        ${p.estado !== "disponible" ? `<span class="sello">${ETIQUETA[p.estado]}</span>` : ""}
+        ${p.fotos.length > 1 ? `<div class="miniaturas">${p.fotos.map((f, i) => `<button type="button" data-foto="${i}" aria-label="Ver la foto ${i + 1}" aria-current="${i === 0}"><img src="${esc(f)}" alt="" width="58" height="66" loading="lazy"></button>`).join("")}</div>` : ""}
+      </div>
       <div class="ficha-texto">
         <p class="pieza-marca">${esc(p.marca)}</p>
         <h2 id="ficha-titulo">${esc(p.modelo)}</h2>
@@ -92,12 +95,30 @@
         <table class="tabla">${filas}</table>
         ${p.detalles.length ? `<ul class="detalles">${p.detalles.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
         <a class="boton" href="${esc(R.whatsapp(msg))}" target="_blank" rel="noopener">${vendido ? "Pedir uno parecido" : p.estado === "reservado" ? "Preguntar si se libera" : "Consultar por WhatsApp"}</a>
-        ${vendido ? "" : `<p class="ayuda">Se puede reservar y completar el pago en unos días. Envíos asegurados a todo el país.</p>`}
+        ${vendido ? "" : `<p class="ayuda">Se puede reservar y completar el pago en unos días. Envíos a todo el país.</p>`}
       </div>
       <button type="button" class="cerrar" data-cerrar aria-label="Cerrar la ficha">×</button>
     </div>`;
     ficha.showModal();
+    seguirFotos();
   }
+
+  /* Galería de la ficha: se desliza con el dedo o se elige con las miniaturas */
+  function seguirFotos() {
+    const carril = ficha.querySelector(".carril");
+    const minis = [...ficha.querySelectorAll(".miniaturas button")];
+    if (!carril || !minis.length) return;
+    carril.addEventListener("scroll", () => {
+      const i = Math.round(carril.scrollLeft / carril.clientWidth);
+      minis.forEach((b, j) => b.setAttribute("aria-current", String(i === j)));
+    }, { passive: true });
+  }
+  ficha.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-foto]");
+    if (!b) return;
+    const carril = ficha.querySelector(".carril");
+    carril.scrollTo({ left: carril.clientWidth * Number(b.dataset.foto), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
 
   grilla.addEventListener("click", (e) => {
     const b = e.target.closest(".pieza-abrir");

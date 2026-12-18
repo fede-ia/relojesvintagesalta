@@ -8,7 +8,8 @@
   let tab = "vitrina";
   let texto = "";
   let editando = null;   // pieza que se está editando, o null si es nueva
-  let fotoNueva = null;  // Blob de la foto elegida
+  const MAX_FOTOS = 8;
+  let fotos = [];        // fotos de la hoja: { url } ya subidas o { blob, vista } nuevas
   let tiempoToast = 0;
 
   function avisar(msg, mal = false) {
@@ -89,7 +90,7 @@
 
   function abrirHoja(p) {
     editando = p || null;
-    fotoNueva = null;
+    fotos = (p ? p.fotos : []).map((url) => ({ url }));
     form.reset();
     $("hoja-titulo").textContent = p ? "Editar pieza" : "Cargar pieza";
     $("guardar").textContent = p ? "Guardar cambios" : "Guardar pieza";
@@ -98,18 +99,11 @@
     $("pegar-ok").textContent = "";
     $("borrar").classList.remove("confirmar");
     $("borrar").textContent = "Borrar esta pieza";
-    const vista = $("foto-vista");
     if (p) {
       ["marca", "modelo", "movimiento", "origen", "caja", "calibre", "precio", "moneda", "estado"].forEach((k) => { form.elements[k].value = p[k] ?? ""; });
       form.elements.detalles.value = p.detalles.join("\n");
-      vista.src = p.foto;
-      vista.hidden = !p.foto;
-      $("foto-texto").textContent = "Cambiar foto";
-    } else {
-      vista.hidden = true;
-      vista.removeAttribute("src");
-      $("foto-texto").textContent = "Elegir foto de la galería o sacar una";
     }
+    pintarFotos();
     hoja.showModal();
   }
 
@@ -131,7 +125,7 @@
       if (ficha.moneda) form.elements.moneda.value = ficha.moneda;
       if (ficha.detalles.length) { form.elements.detalles.value = ficha.detalles.join("\n"); completos.push("detalles"); }
       $("pegar-ok").textContent = completos.length
-        ? `Listo: completé ${completos.join(", ")}. Revisá que esté bien, sumá la foto y guardá.`
+        ? `Listo: completé ${completos.join(", ")}. Revisá que esté bien, sumá las fotos y guardá.`
         : "";
     }, 250);
   });
@@ -156,30 +150,56 @@
     });
   }
 
-  $("foto").addEventListener("change", async (e) => {
-    const archivo = e.target.files[0];
-    if (!archivo) return;
-    try {
-      fotoNueva = R.modo === "base" ? await achicar(archivo, 870, 990, 0.84) : await achicar(archivo, 580, 660, 0.78);
-      const vista = $("foto-vista");
-      vista.src = URL.createObjectURL(fotoNueva);
-      vista.hidden = false;
-      $("foto-texto").textContent = "Cambiar foto";
-    } catch (err) {
-      avisar(err.message, true);
+  /* Fotos de la pieza: varias, la primera es la portada */
+  function pintarFotos() {
+    $("fotos-cuenta").textContent = fotos.length ? `(${fotos.length} de ${MAX_FOTOS})` : "";
+    const items = fotos.map((f, i) => `<li>
+      <img src="${esc(f.vista || f.url)}" alt="Foto ${i + 1}" width="580" height="660">
+      <button type="button" class="f-quitar" data-quitar="${i}" aria-label="Quitar la foto ${i + 1}">×</button>
+      ${i === 0 ? `<span class="f-es-portada">Portada</span>` : `<button type="button" class="f-portada" data-portada="${i}">Portada</button>`}
+    </li>`);
+    if (fotos.length < MAX_FOTOS) {
+      items.push(`<li class="f-sumar"><span><b>+</b><br>${fotos.length ? "Sumar fotos" : "Elegir fotos o sacar una"}</span>
+        <input type="file" id="foto" accept="image/*" multiple aria-label="Sumar fotos"></li>`);
     }
+    $("fotos-lista").innerHTML = items.join("");
+  }
+
+  $("fotos-lista").addEventListener("click", (e) => {
+    const q = e.target.closest("[data-quitar]");
+    const p = e.target.closest("[data-portada]");
+    if (q) fotos.splice(Number(q.dataset.quitar), 1);
+    else if (p) fotos.unshift(...fotos.splice(Number(p.dataset.portada), 1));
+    else return;
+    pintarFotos();
+  });
+
+  $("fotos-lista").addEventListener("change", async (e) => {
+    if (e.target.id !== "foto") return;
+    const archivos = [...e.target.files].slice(0, MAX_FOTOS - fotos.length);
+    if (e.target.files.length > archivos.length) avisar(`Entran hasta ${MAX_FOTOS} fotos por pieza.`, true);
+    for (const archivo of archivos) {
+      try {
+        const blob = R.modo === "base" ? await achicar(archivo, 870, 990, 0.84) : await achicar(archivo, 580, 660, 0.72);
+        fotos.push({ blob, vista: URL.createObjectURL(blob) });
+      } catch (err) {
+        avisar(err.message, true);
+      }
+    }
+    pintarFotos();
   });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!editando && !fotoNueva) { avisar("Sumale una foto a la pieza antes de guardarla.", true); return; }
+    if (!fotos.length) { avisar("Sumale al menos una foto a la pieza antes de guardarla.", true); return; }
     const f = new FormData(form);
     const boton = $("guardar");
     const textoBoton = boton.textContent;
     boton.disabled = true;
     boton.textContent = "Guardando…";
     try {
-      const foto = fotoNueva ? await R.subirFoto(fotoNueva) : editando.foto;
+      const urls = [];
+      for (const f of fotos) urls.push(f.url || await R.subirFoto(f.blob));
       const pieza = {
         ...(editando || {}),
         marca: f.get("marca").trim(),
@@ -192,7 +212,8 @@
         moneda: f.get("moneda"),
         estado: f.get("estado"),
         detalles: f.get("detalles").split("\n").map((s) => s.trim()).filter(Boolean),
-        foto,
+        fotos: urls,
+        foto: urls[0],
       };
       if (!editando) pieza.orden = 0;
       await R.guardar(pieza);

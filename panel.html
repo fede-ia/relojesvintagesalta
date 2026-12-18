@@ -72,11 +72,11 @@
       <textarea id="pegar" rows="3" placeholder="Copiá la descripción del reloj en Instagram y pegala acá: se completa todo solo."></textarea>
       <p class="pegar-ok" id="pegar-ok" aria-live="polite"></p>
     </div>
-    <label class="foto-campo">
-      <img id="foto-vista" alt="Vista previa de la foto" width="580" height="660" hidden>
-      <span id="foto-texto">Elegir foto de la galería o sacar una</span>
-      <input type="file" name="foto" id="foto" accept="image/*">
-    </label>
+    <div class="fotos-campo">
+      <p class="fotos-tit">Fotos <span id="fotos-cuenta"></span></p>
+      <ul class="fotos-lista" id="fotos-lista" aria-label="Fotos de la pieza"></ul>
+      <p class="fotos-ayuda">La primera es la que se ve en la vitrina. Tocá "Portada" en otra para ponerla primera.</p>
+    </div>
     <div class="fila">
       <label>Marca<input name="marca" required placeholder="Omega"></label>
       <label>Modelo<input name="modelo" required placeholder="Seamaster automático"></label>

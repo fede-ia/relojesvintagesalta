@@ -7,12 +7,17 @@
   const PESO = { disponible: 0, reservado: 1, vendido: 2 };
 
   const ordenar = (l) => l.sort((a, b) => (PESO[a.estado] - PESO[b.estado]) || (b.orden - a.orden));
-  const copiaBase = () => window.RVS_STOCK.map((p) => ({ ...p, detalles: [...p.detalles] }));
+  /* Cada pieza puede tener varias fotos; la primera es la portada. */
+  const conFotos = (p) => {
+    const fotos = (Array.isArray(p.fotos) && p.fotos.length ? p.fotos : [p.foto]).filter(Boolean);
+    return { ...p, fotos, foto: fotos[0] || "" };
+  };
+  const copiaBase = () => window.RVS_STOCK.map((p) => conFotos({ ...p, detalles: [...p.detalles] }));
 
   function leerLocal() {
     try {
       const s = JSON.parse(localStorage.getItem(CLAVE));
-      if (Array.isArray(s) && s.length) return s;
+      if (Array.isArray(s) && s.length) return s.map(conFotos);
     } catch (e) { /* sin almacenamiento o datos rotos: se usa el stock de arranque */ }
     return copiaBase();
   }
@@ -21,15 +26,15 @@
     catch (e) { throw new Error("No hay espacio en este navegador para guardar otra foto. Probá con una más liviana."); }
   }
 
-  const desdeFila = (r) => ({
+  const desdeFila = (r) => conFotos({
     id: r.id, marca: r.marca, modelo: r.modelo, movimiento: r.movimiento, origen: r.origen,
     caja: r.caja || "", calibre: r.calibre || "", precio: Number(r.precio), moneda: r.moneda,
-    estado: r.estado, detalles: r.detalles || [], foto: r.foto_url || "", orden: Number(r.orden) || 0,
+    estado: r.estado, detalles: r.detalles || [], fotos: r.fotos || [], foto: r.foto_url || "", orden: Number(r.orden) || 0,
   });
   const aFila = (p) => ({
     marca: p.marca, modelo: p.modelo, movimiento: p.movimiento, origen: p.origen,
     caja: p.caja || null, calibre: p.calibre || null, precio: p.precio, moneda: p.moneda,
-    estado: p.estado, detalles: p.detalles, foto_url: p.foto || null, orden: p.orden,
+    estado: p.estado, detalles: p.detalles, fotos: p.fotos, foto_url: p.fotos[0] || null, orden: p.orden,
   });
   const fallar = (error) => { if (error) throw new Error(error.message); };
 
@@ -44,6 +49,7 @@
     },
 
     async guardar(p) {
+      p = conFotos(p);
       if (!p.orden) p.orden = Math.floor(Date.now() / 1000);
       if (!sb) {
         const l = leerLocal();

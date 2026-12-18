@@ -14,7 +14,8 @@ create table if not exists public.piezas (
   moneda      text not null default 'USD' check (moneda in ('USD', 'ARS')),
   estado      text not null default 'disponible' check (estado in ('disponible', 'reservado', 'vendido')),
   detalles    text[] not null default '{}',
-  foto_url    text,
+  foto_url    text,                          -- portada (la primera de fotos)
+  fotos       text[] not null default '{}',  -- todas las fotos, en orden
   orden       bigint not null default extract(epoch from now())::bigint,
   creado      timestamptz not null default now(),
   actualizado timestamptz not null default now()
@@ -23,6 +24,9 @@ create table if not exists public.piezas (
 create or replace function public.tocar_actualizado() returns trigger language plpgsql as $$
 begin new.actualizado := now(); return new; end $$;
 drop trigger if exists piezas_actualizado on public.piezas;
+-- Si la tabla ya existía de una versión anterior, sumarle la columna de fotos.
+alter table public.piezas add column if not exists fotos text[] not null default '{}';
+
 create trigger piezas_actualizado before update on public.piezas for each row execute function public.tocar_actualizado();
 
 -- 2. Quién puede editar: solo los mails cargados en esta tabla
