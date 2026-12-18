@@ -5,6 +5,8 @@
   const CLAVE_COM = "rvs-comunidad-v1";
   const conBase = Boolean(C.supabaseUrl && C.supabaseAnonKey && window.supabase);
   const sb = conBase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
+  /* Si se entra desde el mail de "me olvidé la contraseña", el link trae type=recovery */
+  const vieneDeRecuperar = /type=recovery/.test(location.hash);
   const PESO = { disponible: 0, reservado: 1, vendido: 2 };
 
   const ordenar = (l) => l.sort((a, b) => (PESO[a.estado] - PESO[b.estado]) || (b.orden - a.orden));
@@ -165,6 +167,17 @@
       if (error) throw new Error("El mail o la contraseña no coinciden.");
     },
     async salir() { if (sb) await sb.auth.signOut(); },
+    vieneDeRecuperar,
+    async pedirNuevaClave(email) {
+      const destino = location.origin + location.pathname;
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: destino });
+      if (error) throw new Error(/rate|seconds/i.test(error.message) ? "Ya te mandamos un mail hace poco. Esperá unos minutos y probá de nuevo." : "No se pudo mandar el mail. Revisá que esté bien escrito.");
+    },
+    async cambiarClave(clave) {
+      const { error } = await sb.auth.updateUser({ password: clave });
+      if (error) throw new Error(/different|same/i.test(error.message) ? "Tiene que ser distinta de la anterior." : "No se pudo guardar. Pedí otro mail y probá de nuevo.");
+    },
+    alRecuperar(fn) { if (sb) sb.auth.onAuthStateChange((evento) => { if (evento === "PASSWORD_RECOVERY") fn(); }); },
 
     reiniciarPrueba() { try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_COM); } catch (e) { /* nada que borrar */ } },
     alCambiar(fn) { window.addEventListener("storage", (e) => { if (e.key === CLAVE || e.key === CLAVE_COM) fn(); }); },

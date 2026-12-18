@@ -28,6 +28,19 @@
     <label>Contraseña<input type="password" name="clave" autocomplete="current-password" required></label>
     <button class="boton" type="submit">Entrar</button>
     <p class="error" id="error-entrar" role="alert"></p>
+    <button type="button" class="olvido" id="olvido">Me olvidé la contraseña</button>
+    <p class="aviso-ok" id="ok-entrar" role="status"></p>
+  </form>
+</section>
+
+<section class="entrar" id="nueva-clave" hidden aria-labelledby="nueva-titulo">
+  <img src="img/marca/logo-rvs.png" width="96" height="96" alt="Relojes Vintage Salta">
+  <h1 id="nueva-titulo">Elegí una contraseña nueva</h1>
+  <form class="form" id="form-clave">
+    <label>Contraseña nueva<input type="password" name="clave" autocomplete="new-password" minlength="8" required></label>
+    <label>Repetila<input type="password" name="repetir" autocomplete="new-password" minlength="8" required></label>
+    <button class="boton" type="submit">Guardar y entrar</button>
+    <p class="error" id="error-clave" role="alert"></p>
   </form>
 </section>
 

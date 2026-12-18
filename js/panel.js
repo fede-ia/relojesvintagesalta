@@ -395,6 +395,42 @@
       $("error-entrar").textContent = err.message;
     }
   });
+  /* Me olvidé la contraseña: le llega un mail y vuelve acá a elegir una nueva */
+  $("olvido").addEventListener("click", async () => {
+    const email = $("form-entrar").elements.email.value.trim();
+    $("error-entrar").textContent = "";
+    $("ok-entrar").textContent = "";
+    if (!email) { $("error-entrar").textContent = "Escribí tu mail arriba y tocá de nuevo."; return; }
+    try {
+      await R.pedirNuevaClave(email);
+      $("ok-entrar").textContent = `Listo: te mandamos un mail a ${email}. Abrí el link desde este mismo celular para elegir una contraseña nueva.`;
+    } catch (err) {
+      $("error-entrar").textContent = err.message;
+    }
+  });
+
+  function pedirClaveNueva() {
+    $("entrar").hidden = true;
+    $("app").hidden = true;
+    $("nueva-clave").hidden = false;
+  }
+
+  $("form-clave").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    $("error-clave").textContent = "";
+    if (f.get("clave") !== f.get("repetir")) { $("error-clave").textContent = "Las dos contraseñas no coinciden."; return; }
+    try {
+      await R.cambiarClave(f.get("clave"));
+      history.replaceState(null, "", location.pathname);
+      $("nueva-clave").hidden = true;
+      mostrarApp();
+      avisar("Contraseña nueva guardada");
+    } catch (err) {
+      $("error-clave").textContent = err.message;
+    }
+  });
+
   $("salir").addEventListener("click", async () => { await R.salir(); location.reload(); });
   $("reiniciar").addEventListener("click", () => { R.reiniciarPrueba(); cargar(); if (!$("vista-comunidad").hidden) cargarComunidad(); avisar("Volvió el stock original"); });
 
@@ -412,7 +448,10 @@
       return;
     }
     $("salir").hidden = false;
+    R.alRecuperar(pedirClaveNueva);
     const sesion = await R.sesion();
-    if (sesion) mostrarApp(); else $("entrar").hidden = false;
+    if (R.vieneDeRecuperar) pedirClaveNueva();
+    else if (sesion) mostrarApp();
+    else $("entrar").hidden = false;
   })();
 }

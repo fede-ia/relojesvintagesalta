@@ -10,6 +10,9 @@
 .entrar h1 { font-size: 26px; }
 .entrar .form { width: 100%; text-align: left; }
 .entrar .boton { width: 100%; }
+.olvido { justify-self: center; min-height: 44px; padding: 0 8px; background: none; border: 0; color: var(--laton-claro); font: 400 14px/1 var(--mono); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.aviso-ok { margin: 0; color: #cfe6c3; font: 400 14px/1.45 var(--texto); }
+.aviso-ok:empty { display: none; }
 .error { min-height: 1.4em; margin: 0; color: #ff8f9c; font: 400 14px/1.4 var(--texto); }
 
 .app { max-width: 640px; margin: 0 auto; }

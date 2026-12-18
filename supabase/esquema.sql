@@ -1,5 +1,6 @@
 -- Relojes Vintage Salta: base de la vitrina.
--- Pegalo entero en Supabase > SQL Editor > New query y tocá Run. Se puede correr una sola vez.
+-- Pegalo entero en Supabase > SQL Editor > New query y tocá Run. 
+-- Se puede volver a correr sin duplicar nada.
 
 -- 1. Piezas
 create table if not exists public.piezas (
@@ -60,7 +61,8 @@ create policy "fotos editor cambia" on storage.objects for update to authenticat
 create policy "fotos editor borra"  on storage.objects for delete to authenticated using (bucket_id = 'piezas' and public.es_editor());
 
 -- 5. Stock de arranque (fotos servidas desde la web, carpeta img/piezas)
-insert into public.piezas (marca, modelo, movimiento, origen, caja, calibre, precio, moneda, estado, detalles, foto_url, orden) values
+insert into public.piezas (marca, modelo, movimiento, origen, caja, calibre, precio, moneda, estado, detalles, foto_url, orden)
+select * from (values
   ('TAG Heuer', 'Carrera Calibre 16 · Edición Juan Manuel Fangio', 'Automático', 'Suizo', '41 mm', 'Calibre 16', 2200, 'USD', 'disponible', array['Cronógrafo', 'Cristal de zafiro', 'Maquinaria a la vista', 'Con su estuche y manuales']::text[], 'img/piezas/r18.webp', 20),
   ('Tissot', 'PRX Powermatic 80 · dial Tiffany', 'Automático', 'Suizo', '40 mm', 'Powermatic 80', 970, 'USD', 'disponible', array['Maquinaria a la vista', 'Cristal de zafiro', 'Con su estuche y manuales']::text[], 'img/piezas/r17.webp', 19),
   ('Omega', 'Seamaster automático', 'Automático', 'Suizo', '35 mm', 'Calibre 552', 570, 'USD', 'vendido', array['Enchapado en oro', 'Corona sellada', 'Con servicio']::text[], 'img/piezas/r19.webp', 18),
@@ -80,10 +82,10 @@ insert into public.piezas (marca, modelo, movimiento, origen, caja, calibre, pre
   ('TAG Heuer', 'Formula 1', 'Cuarzo', 'Suizo', '43 mm', null, 700, 'USD', 'vendido', array['Cristal de zafiro', 'Bisel giratorio', 'Corona a rosca']::text[], 'img/piezas/r13.webp', 4),
   ('Timex', 'Triple calendario · fase lunar', 'Cuarzo', 'Otro', '34 mm', null, 150, 'USD', 'vendido', array['Años 90', 'Triple calendario', 'Fase lunar']::text[], 'img/piezas/r14.webp', 3),
   ('Tissot', 'Gentleman Quartz', 'Cuarzo', 'Suizo', '40 mm', null, 300, 'USD', 'vendido', array['Todo original', 'Cristal de zafiro']::text[], 'img/piezas/r15.webp', 2),
-  ('Luminox', 'Leatherback Sea Turtle Giant', 'Cuarzo', 'Suizo', '44 mm', 'Ronda (suizo)', 300, 'USD', 'vendido', array['Bisel giratorio', 'Todo original con estuche']::text[], 'img/piezas/r16.webp', 1);
-
--- 6. Después de crear el usuario de Ignacio (Authentication > Users > Add user), corré esto con su mail:
--- insert into public.editores (user_id) select id from auth.users where email = 'MAIL_DE_IGNACIO';
+  ('Luminox', 'Leatherback Sea Turtle Giant', 'Cuarzo', 'Suizo', '44 mm', 'Ronda (suizo)', 300, 'USD', 'vendido', array['Bisel giratorio', 'Todo original con estuche']::text[], 'img/piezas/r16.webp', 1)
+) as v(marca, modelo, movimiento, origen, caja, calibre, precio, moneda, estado, detalles, foto_url, orden)
+where not exists (select 1 from public.piezas);
+update public.piezas set fotos = array[foto_url] where foto_url is not null and fotos = '{}';
 
 -- 6. Referencias y clientes: fotos con un texto corto, que el editor suma y ordena desde el panel
 create table if not exists public.comunidad (
@@ -124,3 +126,7 @@ select * from (values
   ('cliente', 'img/comunidad/c05.webp', 'Operaciones de última hora', 86)
 ) as v(seccion, foto_url, texto, orden)
 where not exists (select 1 from public.comunidad);
+
+-- 7. Permiso de Ignacio para editar. Primero creá su usuario en Authentication > Users > Add user
+--    (tildá Auto Confirm User). Después cambiá el mail de abajo por el suyo y corré SOLO esta línea:
+-- insert into public.editores (user_id) select id from auth.users where email = 'MAIL_DE_IGNACIO' on conflict do nothing;
