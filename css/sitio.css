@@ -96,11 +96,12 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; l
 .trayectoria strong { font: 400 26px/1 var(--display); letter-spacing: .04em; color: var(--laton-claro); }
 .acciones { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
 
-.portada-maquina { margin: 0; }
-.maquina { width: 100%; height: auto; display: block; filter: drop-shadow(0 24px 48px rgba(0, 0, 0, .5)); }
-.m-grabado { font-family: var(--display); font-weight: 600; letter-spacing: .2em; }
-.portada-maquina figcaption { margin-top: 20px; text-align: center; font: 300 12px/1.6 var(--mono); letter-spacing: .04em; color: var(--pergamino-suave); }
-.pista { display: block; color: var(--laton-claro); }
+.portada-reloj { margin: 0; justify-self: center; width: min(100%, 440px); }
+.reloj { position: relative; aspect-ratio: 700 / 940; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%); }
+.reloj::before { content: ""; position: absolute; inset: 14% -6%; z-index: -1; background: radial-gradient(circle at 50% 50%, rgba(226, 189, 126, .30), rgba(194, 147, 79, .10) 42%, transparent 66%); }
+.reloj img, .agujas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.reloj img { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .55)); }
+.portada-reloj figcaption { margin-top: 6px; text-align: center; font: 300 12px/1.6 var(--mono); letter-spacing: .06em; color: var(--pergamino-suave); }
 
 /* Vitrina */
 .vitrina { max-width: var(--ancho); margin: 0 auto; padding: 40px 20px 96px; }
@@ -213,7 +214,7 @@ s { color: var(--pergamino-suave); }
 @media (max-width: 900px) {
   .nav { display: none; }
   .portada { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 32px 20px 64px; }
-  .portada-maquina { order: -1; width: min(100%, 400px); justify-self: center; }
+  .portada-reloj { order: -1; width: min(100%, 320px); }
   .vender { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 64px 20px; }
   .ficha-cuerpo { grid-template-columns: minmax(0, 1fr); }
   .carril img { max-height: 52vh; }
