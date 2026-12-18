@@ -35,7 +35,7 @@ Todo sale de la cuenta real del negocio. No inventar nada: si falta un dato, se 
 
 ## Antes de mostrarlo
 
-- Buscar que no quede nada del negocio anterior: `grep -rni "ignacio\|salta\|zuvir\|5493872280438" .`
+- Buscar que no quede nada del negocio anterior: `grep -rni "ignacio\|salta\|zuvir\|5493875219772" .`
 - Probar en el celular (375 px): sin scroll horizontal y sin errores en la consola.
 - Probar el panel: cargar una pieza pegando el texto de un posteo real, marcarla vendida y ver que cambie en la web.
 - La maquinaria tiene que marchar sola, sin scrollear.

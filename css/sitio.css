@@ -181,6 +181,13 @@ s { color: var(--pergamino-suave); }
 .cerrar { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(194, 147, 79, .35); background: rgba(27, 18, 12, .85); color: var(--pergamino); font-size: 20px; font-weight: 300; cursor: pointer; }
 
 /* Formas de pago */
+/* Botón flotante de WhatsApp: siempre a mano, sin tapar contenido */
+.flota-wa { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 14px; border-radius: 999px; background: #1fa855; color: #fff; text-decoration: none; box-shadow: 0 0 0 1px rgba(226, 189, 126, .55), 0 10px 28px rgba(0, 0, 0, .5); transition: transform .2s, background .2s; }
+.flota-wa:hover { background: #1b9a4d; transform: translateY(-2px); }
+.flota-wa:focus-visible { outline: 2px solid var(--laton-claro); outline-offset: 3px; }
+.flota-wa svg { flex: 0 0 auto; }
+.flota-wa span { padding-right: 6px; font: 400 11px/1 var(--display); letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
+
 /* Referencias y clientes: desplegables discretos */
 .confianza { max-width: var(--ancho); margin: 0 auto; padding: 0 20px 88px; }
 .confianza h2 { font-size: clamp(24px, 3vw, 32px); padding-top: 56px; border-top: 1px solid rgba(194, 147, 79, .16); margin-bottom: 18px; }
@@ -255,6 +262,9 @@ s { color: var(--pergamino-suave); }
   .carril img { max-height: 52vh; }
 }
 @media (max-width: 560px) {
+  .flota-wa { width: 58px; padding: 0; justify-content: center; }
+  .flota-wa span { display: none; }
+  body { padding-bottom: 86px; }
   .desplegable summary { gap: 12px; }
   .d-mini { display: none; }
   .tira li { flex-basis: 62vw; }

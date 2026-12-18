@@ -5,7 +5,7 @@ window.RVS_CONFIG = {
   supabaseUrl: "",
   supabaseAnonKey: "",
 
-  whatsapp: "5493872280438",
+  whatsapp: "5493875219772",
   instagram: "https://www.instagram.com/relojesvintagesalta/",
   direccion: "Zuviría 1810, Salta Capital",
   referencia: "Farmacia Zuviría, coordinando la visita",

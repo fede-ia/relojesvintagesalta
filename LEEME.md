@@ -28,4 +28,4 @@ Mientras `supabaseUrl` y `supabaseAnonKey` estén vacíos en `js/config.js`, la 
 
 - **Plan gratis de Supabase:** hasta donde sabemos, pausa los proyectos que pasan una semana sin actividad. Con visitas diarias no debería pasar; si pasa, se reactiva desde el panel de Supabase. Revisar las condiciones vigentes antes de entregar.
 - **Fotos:** el panel las achica a 870 × 990 antes de subirlas, así entran cientos en el espacio gratis.
-- **WhatsApp:** +54 9 387 228-0438, confirmado por Ignacio.
+- **WhatsApp:** +54 9 387 521-9772, confirmado por Ignacio.

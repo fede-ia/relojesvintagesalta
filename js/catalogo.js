@@ -19,6 +19,7 @@
   $("tope-wa").href = R.whatsapp("Hola Ignacio, vi la vitrina en la web y quería hacerte una consulta.");
   $("cta-wa").href = R.whatsapp("Hola Ignacio, vi la vitrina en la web y quería hacerte una consulta.");
   $("pie-wa").href = R.whatsapp("Hola Ignacio, te escribo desde la web.");
+  $("flota-wa").href = R.whatsapp("Hola Ignacio, vi la web y quería hacerte una consulta.");
   $("pie-wa").textContent = `WhatsApp ${telefono}`;
   $("pie-direccion").textContent = C.direccion;
   $("pie-referencia").textContent = C.referencia;
