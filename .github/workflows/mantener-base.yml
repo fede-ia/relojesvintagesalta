@@ -1,0 +1,44 @@
+# Despertador de la base: Supabase gratis pausa el proyecto si pasa una semana sin consultas.
+# Cada 3 días le hace una consulta liviana a la vitrina (la misma que hace cualquier visitante).
+# GitHub apaga los horarios automáticos de un repo que pasa 60 días sin cambios: por eso,
+# si el último cambio tiene más de 45 días, deja anotada la fecha en un archivo.
+name: Mantener la base despierta
+
+on:
+  schedule:
+    - cron: "17 11 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Consultar la vitrina
+        run: |
+          URL=$(sed -n 's/.*supabaseUrl: *"\([^"]*\)".*/\1/p' js/config.js)
+          CLAVE=$(sed -n 's/.*supabaseAnonKey: *"\([^"]*\)".*/\1/p' js/config.js)
+          if [ -z "$URL" ] || [ -z "$CLAVE" ]; then
+            echo "La base todavía no está conectada (js/config.js sin claves). Nada que despertar."
+            exit 0
+          fi
+          CODIGO=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/piezas?select=id&limit=1" -H "apikey: $CLAVE" -H "Authorization: Bearer $CLAVE")
+          echo "Respuesta de la base: $CODIGO"
+          [ "$CODIGO" = "200" ] || { echo "::error::La base no respondió bien ($CODIGO). Puede estar pausada: entrá a supabase.com y tocá Restore."; exit 1; }
+
+      - name: Que GitHub no apague el despertador
+        run: |
+          ULTIMO=$(git log -1 --format=%ct)
+          AHORA=$(date +%s)
+          if [ $(( (AHORA - ULTIMO) / 86400 )) -ge 45 ]; then
+            date -u +"%Y-%m-%d" > .github/despertador.txt
+            git config user.name "despertador"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/despertador.txt
+            git commit -m "Despertador: sigue activo"
+            git push
+          fi
