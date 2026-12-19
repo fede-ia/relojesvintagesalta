@@ -116,3 +116,4 @@
 }
 .p-toast.si { opacity: 1; transform: translate(-50%, 0); }
 .p-toast.mal { background: #ffd9de; color: #4a0d16; }
+.f-sumar:focus-within, .c-sumar:focus-within { outline: 2px solid var(--laton-claro) !important; outline-offset: 3px; }

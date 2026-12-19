@@ -19,6 +19,8 @@ Mientras `supabaseUrl` y `supabaseAnonKey` estén vacíos en `js/config.js`, la 
 
 Todo va **a nombre de Ignacio**: así la vitrina es suya y no depende de nadie más. Usar siempre el mismo mail suyo.
 
+**Estado (19/12/2026):** los pasos 1 a 8 están hechos. Proyecto `relojes-vintage-salta` en São Paulo, cuenta `relojesvintagesalta@gmail.com`, y ese mismo mail es el usuario editor del panel. Falta el paso 9.
+
 1. **Cuenta de Supabase:** Ignacio (o vos con él al lado) crea la cuenta en supabase.com con su mail y su contraseña, y después un proyecto nuevo: nombre `relojes-vintage-salta`, región *South America (São Paulo)*, plan gratis. La contraseña de la base la genera Supabase: guardarla en un lugar seguro de Ignacio.
 2. **Armar la base:** en *SQL Editor > New query* pegar todo `supabase/esquema.sql` y tocar *Run*. Crea las tablas, la seguridad, la carpeta de fotos y carga los 20 relojes y las 15 fotos de referencias y clientes. Se puede volver a correr sin duplicar nada.
 3. **Usuario del panel:** en *Authentication > Users > Add user > Create new user*, poner el mail de Ignacio y una contraseña que elija él, y tildar *Auto Confirm User*. Después, en *SQL Editor*, correr la última línea del esquema (la 7) con su mail, sin las dos rayas del principio. Eso le da permiso de editar.
@@ -27,7 +29,7 @@ Todo va **a nombre de Ignacio**: así la vitrina es suya y no depende de nadie m
 6. **Conectar la web:** en *Project Settings > API Keys* copiar la *Project URL* y la clave *anon public* (o *publishable*) a `js/config.js`. Esa clave es pública por diseño: la seguridad la dan las reglas del esquema. **Nunca** poner la clave *service_role* (o *secret*) en la web.
 7. **Despertador:** el archivo `.github/workflows/mantener-base.yml` consulta la base cada 3 días para que el plan gratis no la pause. Funciona solo una vez que `js/config.js` tiene las claves. Se puede probar a mano en GitHub > *Actions* > *Mantener la base despierta* > *Run workflow*.
 8. **Probar:** entrar a `panel.html` con el mail y la contraseña de Ignacio, cargar un reloj de prueba con dos fotos, verlo en la web desde otro celular y borrarlo.
-9. **Hosting y dominio:** hoy está en GitHub Pages, que no está pensado para sitios comerciales. Para la entrega, pasarlo a Cloudflare Pages (gratis, sin vencimiento) en una cuenta con el mail de Ignacio, y comprar el dominio (por ejemplo `relojesvintagesalta.com.ar` en NIC Argentina) **a nombre de Ignacio**. Con el dominio propio: cambiar el `<base href>` de `404.html` a `/`, sumar `<link rel="canonical">` y `og:image` en `index.html`, y actualizar la *Site URL* del paso 5.
+9. **Hosting y dominio:** hoy está en GitHub Pages, que no está pensado para sitios comerciales. Para la entrega, pasarlo a Cloudflare Pages (gratis, sin vencimiento) en una cuenta con el mail de Ignacio, y comprar el dominio (por ejemplo `relojesvintagesalta.com.ar` en NIC Argentina) **a nombre de Ignacio**. Con el dominio propio: cambiar el `<base href>` de `404.html` a `/`; en `index.html`, cambiar la dirección de `og:url`, `og:image` y `canonical`; en Supabase, actualizar la *Site URL* y las *Redirect URLs* del paso 5, y sumar `Sitemap:` a `robots.txt`.
 
 ## Para tener en cuenta
 
