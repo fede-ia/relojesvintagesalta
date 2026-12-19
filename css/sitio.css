@@ -249,7 +249,9 @@ s { color: var(--pergamino-suave); }
 .pie h2 { font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--laton-claro); margin-bottom: 14px; }
 .pie p { margin: 0 0 6px; }
 .suave { color: var(--pergamino-suave); }
-.firma { grid-column: 1 / -1; font: 400 12px/1 var(--mono); color: var(--pergamino-suave); border-top: 1px solid var(--cuero); padding-top: 22px; margin-top: 12px; }
+.firma { grid-column: 1 / -1; font: 400 12px/1 var(--mono); color: var(--pergamino-suave); border-top: 1px solid var(--cuero); padding-top: 22px; margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; line-height: 1.4; }
+.credito { font-size: 11px; color: var(--pergamino-suave); opacity: .72; text-decoration: none; transition: opacity .2s, color .2s; }
+.credito:hover, .credito:focus-visible { opacity: 1; color: var(--laton-claro); }
 
 [hidden] { display: none !important; }
 
