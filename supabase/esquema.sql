@@ -127,6 +127,12 @@ select * from (values
 ) as v(seccion, foto_url, texto, orden)
 where not exists (select 1 from public.comunidad);
 
+-- 6b. Permisos de la API (por si el proyecto no los da solo). La seguridad real la ponen las reglas de arriba.
+grant usage on schema public to anon, authenticated;
+grant select on public.piezas, public.comunidad to anon, authenticated;
+grant insert, update, delete on public.piezas, public.comunidad to authenticated;
+grant execute on function public.es_editor() to anon, authenticated;
+
 -- 7. Permiso de Ignacio para editar. Primero creá su usuario en Authentication > Users > Add user
 --    (tildá Auto Confirm User). Después cambiá el mail de abajo por el suyo y corré SOLO esta línea:
 -- insert into public.editores (user_id) select id from auth.users where email = 'MAIL_DE_IGNACIO' on conflict do nothing;

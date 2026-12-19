@@ -2,8 +2,8 @@
    Mientras supabaseUrl y supabaseAnonKey estén vacíos, el sitio usa el stock de js/stock-inicial.js
    y el panel guarda en el navegador (modo prueba). Para conectarlo de verdad, seguí LEEME.md. */
 window.RVS_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://webnfiukwqqkasqjaaix.supabase.co",
+  supabaseAnonKey: "sb_publishable_nJbh-aX2cQc4q59xBhXG5g_LVn9gnRa",
 
   whatsapp: "5493875219772",
   instagram: "https://www.instagram.com/relojesvintagesalta/",
