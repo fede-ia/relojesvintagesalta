@@ -56,9 +56,11 @@ insert into storage.buckets (id, name, public) values ('piezas', 'piezas', true)
 drop policy if exists "fotos editor sube" on storage.objects;
 drop policy if exists "fotos editor cambia" on storage.objects;
 drop policy if exists "fotos editor borra" on storage.objects;
+drop policy if exists "fotos editor ve" on storage.objects;
 create policy "fotos editor sube"   on storage.objects for insert to authenticated with check (bucket_id = 'piezas' and public.es_editor());
 create policy "fotos editor cambia" on storage.objects for update to authenticated using (bucket_id = 'piezas' and public.es_editor());
 create policy "fotos editor borra"  on storage.objects for delete to authenticated using (bucket_id = 'piezas' and public.es_editor());
+create policy "fotos editor ve"     on storage.objects for select to authenticated using (bucket_id = 'piezas' and public.es_editor());  -- sin esto no se pueden borrar fotos
 
 -- 5. Stock de arranque (fotos servidas desde la web, carpeta img/piezas)
 insert into public.piezas (marca, modelo, movimiento, origen, caja, calibre, precio, moneda, estado, detalles, foto_url, orden)
