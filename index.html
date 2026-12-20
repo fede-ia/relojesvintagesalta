@@ -23,7 +23,35 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=DM+Mono:wght@300;400&family=Spectral:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/sitio.css">
-<script>try{if(!sessionStorage.getItem("rvs-intro")){document.documentElement.classList.add("intro");sessionStorage.setItem("rvs-intro","1")}}catch(e){}</script>
+<script>
+/* Entrada de la portada: primero el logo, después el Omega. Solo la primera vez de la visita
+   y solo si se entra por arriba. El logo se descarga solo en ese caso; si no llega en 1,2 s,
+   se saltea y se ve el Omega directo. */
+(function () {
+  var html = document.documentElement;
+  try {
+    if (sessionStorage.getItem("rvs-intro") || (location.hash && location.hash !== "#inicio")) return;
+    sessionStorage.setItem("rvs-intro", "1");
+  } catch (e) { return; }
+  html.classList.add("intro");
+  var listo = false;
+  function terminar(arranca) {
+    if (listo) return;
+    listo = true;
+    if (arranca) html.classList.add("intro-ya");
+    else html.classList.remove("intro");
+  }
+  var espera = setTimeout(function () { terminar(false); }, 1200);
+  window.rvsIntro = function () {
+    var logo = document.querySelector(".intro-logo");
+    if (!logo) return terminar(false);
+    logo.onload = function () { clearTimeout(espera); terminar(true); };
+    logo.onerror = function () { terminar(false); };
+    logo.srcset = logo.getAttribute("data-srcset");
+    logo.src = "img/marca/logo-rvs-360.webp";
+  };
+})();
+</script>
 </head>
 <body>
 
@@ -65,7 +93,8 @@
     </div>
     <figure class="portada-reloj">
       <div class="reloj">
-        <img class="intro-logo" src="img/marca/logo-rvs-grande.webp" width="640" height="633" alt="" fetchpriority="high">
+        <img class="intro-logo" data-srcset="img/marca/logo-rvs-360.webp 360w, img/marca/logo-rvs-640.webp 640w" sizes="(max-width: 900px) 232px, 320px" width="640" height="633" alt="">
+        <script>window.rvsIntro && rvsIntro()</script>
         <img src="img/marca/omega-seamaster.webp" width="700" height="940" alt="Omega Seamaster Automatic de caja dorada, esfera plateada y malla de cuero negro" fetchpriority="high">
         <svg class="agujas" viewBox="0 0 700 940" aria-hidden="true">
           <defs>
