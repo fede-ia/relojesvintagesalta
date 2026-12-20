@@ -59,6 +59,7 @@
     <button type="button" data-vista="relojes" aria-pressed="true">Relojes</button>
     <button type="button" data-vista="comunidad" aria-pressed="false">Referencias y clientes</button>
     <button type="button" data-vista="nosotros" aria-pressed="false">Sobre nosotros</button>
+    <button type="button" data-vista="ajustes" aria-pressed="false">Pagos y contacto</button>
   </div>
 
   <div id="vista-relojes">
@@ -111,6 +112,33 @@
       </label>
       <p class="n-estado" id="n-estado" role="status"></p>
       <button class="boton" type="submit" id="n-guardar">Guardar en la web</button>
+    </form>
+  </div>
+
+  <div id="vista-ajustes" hidden>
+    <p class="c-ayuda">Formas de pago y datos de contacto que se ven en la web. El WhatsApp es también al que llegan todas las consultas de la página.</p>
+    <form class="form n-form" id="form-ajustes" novalidate>
+      <label>Formas de pago <span class="a-nota">una por renglón</span>
+        <textarea name="medios" id="a-medios" rows="6" maxlength="600"></textarea>
+      </label>
+      <label>Aclaración debajo de las formas de pago
+        <textarea name="notaPago" id="a-nota" rows="3" maxlength="300"></textarea>
+      </label>
+      <label>WhatsApp <span class="a-nota">con característica, por ejemplo 387 521-9772</span>
+        <input name="whatsapp" id="a-wa" inputmode="tel" autocomplete="off" maxlength="25">
+      </label>
+      <p class="a-probar" id="a-probar-wrap"><a id="a-probar" href="https://wa.me/" target="_blank" rel="noopener">Probar este número en WhatsApp</a></p>
+      <label>Instagram
+        <input name="instagram" id="a-ig" autocomplete="off" maxlength="120" placeholder="@usuario">
+      </label>
+      <label>Dirección
+        <input name="direccion" id="a-dir" maxlength="120">
+      </label>
+      <label>Referencia para llegar <span class="a-nota">opcional</span>
+        <input name="referencia" id="a-ref" maxlength="120">
+      </label>
+      <p class="n-estado" id="a-estado" role="status"></p>
+      <button class="boton" type="submit" id="a-guardar">Guardar en la web</button>
     </form>
   </div>
 </div>

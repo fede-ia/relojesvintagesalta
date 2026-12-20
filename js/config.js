@@ -9,4 +9,7 @@ window.RVS_CONFIG = {
   instagram: "https://www.instagram.com/relojesvintagesalta/",
   direccion: "Zuviría 1810, Salta Capital",
   referencia: "Farmacia Zuviría, coordinando la visita",
+  /* Valores de arranque: lo que Ignacio guarde en el panel (Pagos y contacto) los reemplaza. */
+  medios: ["Pesos", "Transferencia bancaria", "Dólares", "Tu reloj como parte de pago", "Oro"],
+  notaPago: "Podés reservar la pieza que te guste y completar el pago en unos días. Envíos a todo el país.",
 };

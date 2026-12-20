@@ -4,6 +4,7 @@
   const CLAVE = "rvs-stock-v1";
   const CLAVE_COM = "rvs-comunidad-v1";
   const CLAVE_NOS = "rvs-nosotros-v1";
+  const CLAVE_AJ = "rvs-ajustes-v1";
   const conBase = Boolean(C.supabaseUrl && C.supabaseAnonKey && window.supabase);
   const sb = conBase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
   /* Si se entra desde el mail de "me olvidé la contraseña", el link trae type=recovery */
@@ -123,10 +124,74 @@
     },
   };
 
+  /* Pagos y contacto. Lo que falte se completa con js/config.js. */
+  const AJ_BASE = () => ({ medios: [...C.medios], notaPago: C.notaPago, whatsapp: C.whatsapp, instagram: C.instagram, direccion: C.direccion, referencia: C.referencia });
+  /* Acepta "387 521-9772", "0387 15 521 9772", "+54 9 387 5219772"... y devuelve 549 + 10 cifras, o "" si no es válido. */
+  function normalizarWhatsapp(t) {
+    let d = String(t || "").replace(/\D/g, "");
+    if (d.startsWith("549")) d = d.slice(3);
+    else if (d.startsWith("54")) d = d.slice(2);
+    if (d.startsWith("0")) d = d.slice(1);
+    if (d.length === 12) d = d.replace(/^(\d{2,4})15(\d{6,8})$/, (m, a, b) => (a + b).length === 10 ? a + b : m);
+    return /^\d{10}$/.test(d) ? "549" + d : "";
+  }
+  /* Acepta "@usuario", "usuario" o el link entero; devuelve el link, o "" si no se entiende. */
+  function normalizarInstagram(t) {
+    const s = String(t || "").trim();
+    const m = s.match(/instagram\.com\/([A-Za-z0-9._]+)/) || s.match(/^@?([A-Za-z0-9._]{1,30})$/);
+    return m ? `https://www.instagram.com/${m[1]}/` : "";
+  }
+  const usuarioInstagram = (url) => "@" + (String(url).match(/instagram\.com\/([A-Za-z0-9._]+)/) || [, ""])[1];
+  const telefonoLindo = (n) => String(n).replace(/^549/, "").replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2-$3");
+  function completar(d) {
+    const b = AJ_BASE();
+    const medios = Array.isArray(d.medios) ? d.medios.map((m) => String(m).trim()).filter(Boolean) : null;
+    return {
+      medios: medios && medios.length ? medios : b.medios,
+      notaPago: d.notaPago ?? d.nota_pago ?? b.notaPago,
+      whatsapp: normalizarWhatsapp(d.whatsapp) || b.whatsapp,
+      instagram: normalizarInstagram(d.instagram) || b.instagram,
+      direccion: d.direccion || b.direccion,
+      referencia: d.referencia ?? b.referencia,
+    };
+  }
+  const ajustes = {
+    async leer() {
+      if (!sb) {
+        try { return completar(JSON.parse(localStorage.getItem(CLAVE_AJ)) || {}); }
+        catch (e) { return AJ_BASE(); }
+      }
+      const { data, error } = await sb.from("ajustes").select("*").eq("id", 1).maybeSingle();
+      fallar(error);
+      return completar(data || {});
+    },
+    async guardar(a) {
+      const whatsapp = normalizarWhatsapp(a.whatsapp);
+      if (!whatsapp) throw new Error("El WhatsApp no parece un celular argentino. Escribilo con la característica, por ejemplo 387 521-9772.");
+      const instagram = normalizarInstagram(a.instagram);
+      if (!instagram) throw new Error("No entiendo el Instagram. Escribilo como @usuario.");
+      const medios = String(a.medios || "").split("\n").map((m) => m.trim()).filter(Boolean);
+      if (!medios.length) throw new Error("Dejá al menos una forma de pago.");
+      if (!String(a.direccion || "").trim()) throw new Error("Falta la dirección.");
+      const limpio = { medios, notaPago: String(a.notaPago || "").trim(), whatsapp, instagram, direccion: String(a.direccion).trim(), referencia: String(a.referencia || "").trim() };
+      if (!sb) {
+        try { localStorage.setItem(CLAVE_AJ, JSON.stringify(limpio)); } catch (e) { throw new Error("No se pudo guardar en este navegador."); }
+        return limpio;
+      }
+      const { error } = await sb.from("ajustes").upsert({ id: 1, medios, nota_pago: limpio.notaPago, whatsapp, instagram, direccion: limpio.direccion, referencia: limpio.referencia, actualizado: new Date().toISOString() });
+      fallar(error);
+      return limpio;
+    },
+  };
+
   window.RVS = {
     modo: conBase ? "base" : "prueba",
     comunidad,
     nosotros,
+    ajustes,
+    telefonoLindo,
+    normalizarWhatsapp,
+    usuarioInstagram,
 
     async listar() {
       if (!sb) return ordenar(leerLocal());
@@ -206,8 +271,8 @@
     },
     alRecuperar(fn) { if (sb) sb.auth.onAuthStateChange((evento) => { if (evento === "PASSWORD_RECOVERY") fn(); }); },
 
-    reiniciarPrueba() { try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_COM); localStorage.removeItem(CLAVE_NOS); } catch (e) { /* nada que borrar */ } },
-    alCambiar(fn) { window.addEventListener("storage", (e) => { if (e.key === CLAVE || e.key === CLAVE_COM || e.key === CLAVE_NOS) fn(); }); },
+    reiniciarPrueba() { try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_COM); localStorage.removeItem(CLAVE_NOS); localStorage.removeItem(CLAVE_AJ); } catch (e) { /* nada que borrar */ } },
+    alCambiar(fn) { window.addEventListener("storage", (e) => { if (e.key === CLAVE || e.key === CLAVE_COM || e.key === CLAVE_NOS || e.key === CLAVE_AJ) fn(); }); },
 
     precio(p) {
       const n = Number(p.precio).toLocaleString("es-AR");

@@ -15,14 +15,28 @@
   let orden = "";
   let texto = "";
 
-  const telefono = C.whatsapp.replace(/^549/, "").replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2-$3");
-  $("tope-wa").href = R.whatsapp("Hola Ignacio, vi la vitrina en la web y quería hacerte una consulta.");
-  $("cta-wa").href = R.whatsapp("Hola Ignacio, vi la vitrina en la web y quería hacerte una consulta.");
-  $("pie-wa").href = R.whatsapp("Hola Ignacio, te escribo desde la web.");
-  $("flota-wa").href = R.whatsapp("Hola Ignacio, vi la web y quería hacerte una consulta.");
-  $("pie-wa").textContent = `WhatsApp ${telefono}`;
-  $("pie-direccion").textContent = C.direccion;
-  $("pie-referencia").textContent = C.referencia;
+  /* Pagos y contacto: arranca con lo de config.js y se actualiza con lo que Ignacio guardó en el panel.
+     R.whatsapp() usa C.whatsapp, así que todos los botones toman el número nuevo. */
+  function aplicarAjustes(a) {
+    C.whatsapp = a.whatsapp;
+    $("tope-wa").href = R.whatsapp("Hola Ignacio, vi la vitrina en la web y quería hacerte una consulta.");
+    $("cta-wa").href = R.whatsapp("Hola Ignacio, vi la vitrina en la web y quería hacerte una consulta.");
+    $("pie-wa").href = R.whatsapp("Hola Ignacio, te escribo desde la web.");
+    $("flota-wa").href = R.whatsapp("Hola Ignacio, vi la web y quería hacerte una consulta.");
+    $("vender-wa").href = R.whatsapp("Hola Ignacio, quiero venderte un reloj.");
+    $("pie-wa").textContent = `WhatsApp ${R.telefonoLindo(a.whatsapp)}`;
+    $("pie-ig").href = a.instagram;
+    $("pie-ig").textContent = R.usuarioInstagram(a.instagram);
+    $("pie-direccion").textContent = a.direccion;
+    $("pie-referencia").textContent = a.referencia;
+    $("pie-referencia").hidden = !a.referencia;
+    $("medios").innerHTML = a.medios.map((m) => `<li>${esc(m)}</li>`).join("");
+    $("nota-pago").textContent = a.notaPago;
+    $("nota-pago").hidden = !a.notaPago;
+  }
+  aplicarAjustes({ medios: C.medios, notaPago: C.notaPago, whatsapp: C.whatsapp, instagram: C.instagram, direccion: C.direccion, referencia: C.referencia });
+  const leerAjustes = () => R.ajustes.leer().then(aplicarAjustes).catch(() => { /* sin conexión: quedan los datos de arranque */ });
+  let ajustesListos = leerAjustes();
 
   const enUSD = (p) => (p.moneda === "ARS" ? p.precio / DOLAR_REFERENCIA : p.precio);
   const specs = (p) => [p.movimiento, p.caja, p.origen === "Otro" ? "" : p.origen].filter(Boolean).join(" · ");
@@ -162,6 +176,7 @@
   async function cargar() {
     try {
       piezas = await R.listar();
+      await ajustesListos;   // las fichas arman el link de WhatsApp con el número guardado
       pintar();
     } catch (err) {
       grilla.innerHTML = `<div class="vacio"><p>No se pudo cargar la vitrina. Revisá la conexión y volvé a intentar.</p>
@@ -170,6 +185,6 @@
     }
   }
   if (R.modo === "prueba") $("previa").hidden = false;
-  R.alCambiar(cargar);
+  R.alCambiar(() => { ajustesListos = leerAjustes(); cargar(); });
   cargar();
 }

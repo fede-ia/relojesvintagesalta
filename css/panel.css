@@ -23,7 +23,7 @@
 .p-sub { margin: 2px 0 0; font: 400 12px/1.2 var(--mono); color: var(--pergamino-suave); }
 .p-ver, .p-salir { font: 400 13px/1 var(--mono); color: var(--laton-claro); background: none; border: 1px solid var(--cuero); border-radius: 3px; padding: 12px; text-decoration: none; cursor: pointer; }
 
-.p-vistas { display: flex; gap: 4px; margin: 14px 16px 0; padding: 3px; border: 1px solid var(--laton); border-radius: 4px; }
+.p-vistas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 14px 16px 0; padding: 3px; border: 1px solid var(--laton); border-radius: 4px; }
 .p-vistas button { flex: 1; min-height: 46px; border: 0; border-radius: 3px; background: none; color: var(--pergamino-suave); font: 500 12px/1.2 var(--display); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
 .p-vistas button[aria-pressed="true"] { background: linear-gradient(180deg, var(--laton-claro), var(--laton)); color: var(--espresso); }
 
@@ -121,3 +121,9 @@
 .n-form textarea { min-height: 220px; line-height: 1.5; }
 .n-estado { margin: 0; font: 400 12px/1.4 var(--mono); color: var(--pergamino-suave); }
 .n-form .boton:disabled { opacity: .45; cursor: default; }
+.a-nota { font-size: 11px; opacity: .75; }
+.a-probar { margin: -8px 0 0; font: 400 12px/1.4 var(--mono); }
+.a-probar a { color: var(--laton-claro); }
+#a-medios { min-height: 150px; line-height: 1.6; }
+#a-nota { min-height: 80px; }
+@media (max-width: 600px) { .p-vistas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

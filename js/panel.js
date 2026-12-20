@@ -91,7 +91,9 @@
     $("vista-relojes").hidden = v !== "relojes";
     $("vista-comunidad").hidden = v !== "comunidad";
     $("vista-nosotros").hidden = v !== "nosotros";
-    $("p-sub").textContent = { relojes: "Tu vitrina", comunidad: "Referencias y clientes", nosotros: "Sobre nosotros" }[v];
+    $("vista-ajustes").hidden = v !== "ajustes";
+    $("p-sub").textContent = { relojes: "Tu vitrina", comunidad: "Referencias y clientes", nosotros: "Sobre nosotros", ajustes: "Pagos y contacto" }[v];
+    if (v === "ajustes") cargarAjustes();
     if (v === "comunidad") cargarComunidad();
     if (v === "nosotros") cargarNosotros();
   }));
@@ -516,8 +518,53 @@
     }
   });
 
+  /* Pagos y contacto */
+  const A = { medios: "a-medios", notaPago: "a-nota", whatsapp: "a-wa", instagram: "a-ig", direccion: "a-dir", referencia: "a-ref" };
+  let ajGuardado = "";
+  const ajValores = () => Object.fromEntries(Object.entries(A).map(([k, id]) => [k, $(id).value.trim()]));
+  function marcarAjustes() {
+    const cambios = JSON.stringify(ajValores()) !== ajGuardado;
+    $("a-estado").textContent = cambios ? "Hay cambios sin guardar." : "Guardado: así se ve en la web.";
+    $("a-guardar").disabled = !cambios;
+    const n = R.normalizarWhatsapp($("a-wa").value);
+    $("a-probar").href = "https://wa.me/" + n;
+    $("a-probar-wrap").hidden = !n;
+  }
+  async function cargarAjustes() {
+    try {
+      const a = await R.ajustes.leer();
+      $("a-medios").value = a.medios.join("\n");
+      $("a-nota").value = a.notaPago;
+      $("a-wa").value = R.telefonoLindo(a.whatsapp);
+      $("a-ig").value = R.usuarioInstagram(a.instagram);
+      $("a-dir").value = a.direccion;
+      $("a-ref").value = a.referencia;
+      ajGuardado = JSON.stringify(ajValores());
+      marcarAjustes();
+    } catch (err) {
+      avisar("No se pudo cargar Pagos y contacto. Revisá la conexión.", true);
+    }
+  }
+  $("form-ajustes").addEventListener("input", marcarAjustes);
+  $("form-ajustes").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const boton = $("a-guardar");
+    boton.disabled = true;
+    boton.textContent = "Guardando…";
+    try {
+      await R.ajustes.guardar(ajValores());
+      await cargarAjustes();
+      avisar("Pagos y contacto guardado en la web");
+    } catch (err) {
+      avisar(err.message || "No se pudo guardar. Revisá la conexión.", true);
+      boton.disabled = false;
+    } finally {
+      boton.textContent = "Guardar en la web";
+    }
+  });
+
   $("salir").addEventListener("click", async () => { await R.salir(); location.reload(); });
-  $("reiniciar").addEventListener("click", () => { R.reiniciarPrueba(); cargar(); if (!$("vista-comunidad").hidden) cargarComunidad(); if (!$("vista-nosotros").hidden) cargarNosotros(); avisar("Volvió el stock original"); });
+  $("reiniciar").addEventListener("click", () => { R.reiniciarPrueba(); cargar(); if (!$("vista-comunidad").hidden) cargarComunidad(); if (!$("vista-nosotros").hidden) cargarNosotros(); if (!$("vista-ajustes").hidden) cargarAjustes(); avisar("Volvió el stock original"); });
 
   function mostrarApp() {
     $("entrar").hidden = true;

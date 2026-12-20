@@ -148,6 +148,28 @@ create policy "nosotros editor cambia" on public.nosotros for update to authenti
 grant select on public.nosotros to anon, authenticated;
 grant insert, update on public.nosotros to authenticated;
 
+-- 6d. Pagos y contacto: una sola fila que el editor cambia desde el panel.
+--     Si un dato está vacío, la web usa el de js/config.js.
+create table if not exists public.ajustes (
+  id          int primary key default 1 check (id = 1),
+  medios      text[],
+  nota_pago   text,
+  whatsapp    text check (whatsapp is null or whatsapp ~ '^549[0-9]{10}$'),
+  instagram   text,
+  direccion   text,
+  referencia  text,
+  actualizado timestamptz not null default now()
+);
+alter table public.ajustes enable row level security;
+drop policy if exists "ajustes publico" on public.ajustes;
+drop policy if exists "ajustes editor carga" on public.ajustes;
+drop policy if exists "ajustes editor cambia" on public.ajustes;
+create policy "ajustes publico"       on public.ajustes for select using (true);
+create policy "ajustes editor carga"  on public.ajustes for insert to authenticated with check (public.es_editor());
+create policy "ajustes editor cambia" on public.ajustes for update to authenticated using (public.es_editor()) with check (public.es_editor());
+grant select on public.ajustes to anon, authenticated;
+grant insert, update on public.ajustes to authenticated;
+
 -- 6b. Permisos de la API (por si el proyecto no los da solo). La seguridad real la ponen las reglas de arriba.
 grant usage on schema public to anon, authenticated;
 grant select on public.piezas, public.comunidad to anon, authenticated;
