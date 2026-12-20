@@ -195,7 +195,7 @@ s { color: var(--pergamino-suave); }
 .n-fotos img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%; border-radius: 2px; }
 /* Una foto: grande. Dos: lado a lado. Tres: la principal arriba y dos abajo. */
 .n-fotos img:only-child, .n-fotos img:first-child:nth-last-child(3) { grid-column: 1 / -1; }
-.n-fotos img:first-child:nth-last-child(3) { aspect-ratio: 3 / 2; }
+.n-fotos img:first-child:nth-last-child(3) { aspect-ratio: 3 / 2; object-position: center 15%; }
 .n-fotos img:only-child { aspect-ratio: 4 / 5; max-height: 640px; }
 .nosotros h2 { font-size: clamp(26px, 3.4vw, 38px); margin-bottom: 22px; }
 .n-cuerpo p { color: var(--pergamino-suave); font-size: 18px; line-height: 1.65; max-width: 52ch; margin: 0 0 16px; }
