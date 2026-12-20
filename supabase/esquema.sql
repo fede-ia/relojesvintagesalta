@@ -129,6 +129,25 @@ select * from (values
 ) as v(seccion, foto_url, texto, orden)
 where not exists (select 1 from public.comunidad);
 
+-- 6c. Quiénes somos: una sola fila con las fotos, el texto y la firma, que el editor cambia desde el panel.
+--     Mientras no tenga foto ni texto, la sección no aparece en la web.
+create table if not exists public.nosotros (
+  id          int primary key default 1 check (id = 1),
+  fotos       text[] not null default '{}',
+  texto       text,
+  firma       text,
+  actualizado timestamptz not null default now()
+);
+alter table public.nosotros enable row level security;
+drop policy if exists "nosotros publico" on public.nosotros;
+drop policy if exists "nosotros editor carga" on public.nosotros;
+drop policy if exists "nosotros editor cambia" on public.nosotros;
+create policy "nosotros publico"       on public.nosotros for select using (true);
+create policy "nosotros editor carga"  on public.nosotros for insert to authenticated with check (public.es_editor());
+create policy "nosotros editor cambia" on public.nosotros for update to authenticated using (public.es_editor()) with check (public.es_editor());
+grant select on public.nosotros to anon, authenticated;
+grant insert, update on public.nosotros to authenticated;
+
 -- 6b. Permisos de la API (por si el proyecto no los da solo). La seguridad real la ponen las reglas de arriba.
 grant usage on schema public to anon, authenticated;
 grant select on public.piezas, public.comunidad to anon, authenticated;

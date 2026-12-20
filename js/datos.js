@@ -3,6 +3,7 @@
   const C = window.RVS_CONFIG;
   const CLAVE = "rvs-stock-v1";
   const CLAVE_COM = "rvs-comunidad-v1";
+  const CLAVE_NOS = "rvs-nosotros-v1";
   const conBase = Boolean(C.supabaseUrl && C.supabaseAnonKey && window.supabase);
   const sb = conBase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
   /* Si se entra desde el mail de "me olvidé la contraseña", el link trae type=recovery */
@@ -97,9 +98,35 @@
     },
   };
 
+  /* Quiénes somos: una sola ficha con fotos, texto y firma. Vacía no se muestra. */
+  const NOS_VACIO = { fotos: [], texto: "", firma: "" };
+  const nosotros = {
+    async leer() {
+      if (!sb) {
+        try { return { ...NOS_VACIO, ...JSON.parse(localStorage.getItem(CLAVE_NOS)) }; }
+        catch (e) { return { ...NOS_VACIO }; }
+      }
+      const { data, error } = await sb.from("nosotros").select("*").eq("id", 1).maybeSingle();
+      fallar(error);
+      return data ? { fotos: data.fotos || [], texto: data.texto || "", firma: data.firma || "" } : { ...NOS_VACIO };
+    },
+    async guardar(n) {
+      const limpio = { fotos: n.fotos.filter(Boolean), texto: (n.texto || "").trim(), firma: (n.firma || "").trim() };
+      if (!sb) {
+        try { localStorage.setItem(CLAVE_NOS, JSON.stringify(limpio)); }
+        catch (e) { throw new Error("No hay espacio en este navegador para guardar otra foto. Probá con una más liviana."); }
+        return limpio;
+      }
+      const { error } = await sb.from("nosotros").upsert({ id: 1, fotos: limpio.fotos, texto: limpio.texto || null, firma: limpio.firma || null, actualizado: new Date().toISOString() });
+      fallar(error);
+      return limpio;
+    },
+  };
+
   window.RVS = {
     modo: conBase ? "base" : "prueba",
     comunidad,
+    nosotros,
 
     async listar() {
       if (!sb) return ordenar(leerLocal());
@@ -179,8 +206,8 @@
     },
     alRecuperar(fn) { if (sb) sb.auth.onAuthStateChange((evento) => { if (evento === "PASSWORD_RECOVERY") fn(); }); },
 
-    reiniciarPrueba() { try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_COM); } catch (e) { /* nada que borrar */ } },
-    alCambiar(fn) { window.addEventListener("storage", (e) => { if (e.key === CLAVE || e.key === CLAVE_COM) fn(); }); },
+    reiniciarPrueba() { try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_COM); localStorage.removeItem(CLAVE_NOS); } catch (e) { /* nada que borrar */ } },
+    alCambiar(fn) { window.addEventListener("storage", (e) => { if (e.key === CLAVE || e.key === CLAVE_COM || e.key === CLAVE_NOS) fn(); }); },
 
     precio(p) {
       const n = Number(p.precio).toLocaleString("es-AR");

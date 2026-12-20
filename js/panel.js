@@ -87,10 +87,13 @@
   /* Pestañas: relojes o referencias y clientes */
   document.querySelectorAll(".p-vistas button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll(".p-vistas button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    $("vista-relojes").hidden = b.dataset.vista !== "relojes";
-    $("vista-comunidad").hidden = b.dataset.vista !== "comunidad";
-    $("p-sub").textContent = b.dataset.vista === "relojes" ? "Tu vitrina" : "Referencias y clientes";
-    if (b.dataset.vista === "comunidad") cargarComunidad();
+    const v = b.dataset.vista;
+    $("vista-relojes").hidden = v !== "relojes";
+    $("vista-comunidad").hidden = v !== "comunidad";
+    $("vista-nosotros").hidden = v !== "nosotros";
+    $("p-sub").textContent = { relojes: "Tu vitrina", comunidad: "Referencias y clientes", nosotros: "Quiénes somos" }[v];
+    if (v === "comunidad") cargarComunidad();
+    if (v === "nosotros") cargarNosotros();
   }));
 
   /* Referencias y clientes */
@@ -431,8 +434,90 @@
     }
   });
 
+  /* Quiénes somos: hasta 3 fotos, un texto y la firma */
+  const MAX_NOS = 3;
+  let nosFotos = [];     // { url } ya subidas o { blob, vista } nuevas
+  let nosGuardado = "";  // para saber si hay cambios sin guardar
+
+  const nosEstado = () => JSON.stringify([nosFotos.map((f) => f.url || f.vista), $("n-texto").value.trim(), $("n-firma").value.trim()]);
+  function marcarNos() {
+    const vacio = !nosFotos.length && !$("n-texto").value.trim();
+    const cambios = nosEstado() !== nosGuardado;
+    $("n-estado").textContent = cambios ? "Hay cambios sin guardar." : vacio ? "Vacía: la sección no se ve en la web." : "Guardado: así se ve en la web.";
+    $("n-guardar").disabled = !cambios;
+  }
+  function pintarNos() {
+    $("n-cuenta").textContent = nosFotos.length ? `(${nosFotos.length} de ${MAX_NOS})` : "";
+    const items = nosFotos.map((f, i) => `<li>
+      <img src="${esc(f.vista || f.url)}" alt="Foto ${i + 1}" width="580" height="660">
+      <button type="button" class="f-quitar" data-quitar="${i}" aria-label="Quitar la foto ${i + 1}">×</button>
+      ${i === 0 ? `<span class="f-es-portada">Principal</span>` : `<button type="button" class="f-portada" data-portada="${i}">Principal</button>`}
+    </li>`);
+    if (nosFotos.length < MAX_NOS) {
+      items.push(`<li class="f-sumar"><span><b>+</b><br>${nosFotos.length ? "Sumar foto" : "Elegir fotos"}</span>
+        <input type="file" id="n-foto" accept="image/*" multiple aria-label="Sumar fotos a Quiénes somos"></li>`);
+    }
+    $("n-fotos").innerHTML = items.join("");
+    marcarNos();
+  }
+  async function cargarNosotros() {
+    try {
+      const n = await R.nosotros.leer();
+      nosFotos = n.fotos.map((url) => ({ url }));
+      $("n-texto").value = n.texto;
+      $("n-firma").value = n.firma;
+      nosGuardado = nosEstado();
+      pintarNos();
+    } catch (err) {
+      avisar("No se pudo cargar Quiénes somos. Revisá la conexión.", true);
+    }
+  }
+  $("n-fotos").addEventListener("click", (e) => {
+    const q = e.target.closest("[data-quitar]");
+    const p = e.target.closest("[data-portada]");
+    if (q) nosFotos.splice(Number(q.dataset.quitar), 1);
+    else if (p) nosFotos.unshift(...nosFotos.splice(Number(p.dataset.portada), 1));
+    else return;
+    pintarNos();
+  });
+  $("n-fotos").addEventListener("change", async (e) => {
+    if (e.target.id !== "n-foto") return;
+    const archivos = [...e.target.files].slice(0, MAX_NOS - nosFotos.length);
+    if (e.target.files.length > archivos.length) avisar(`Entran hasta ${MAX_NOS} fotos.`, true);
+    for (const archivo of archivos) {
+      try {
+        const blob = R.modo === "base" ? await achicarEntera(archivo, 1400, 1400, 0.84) : await achicarEntera(archivo, 700, 700, 0.7);
+        nosFotos.push({ blob, vista: URL.createObjectURL(blob) });
+      } catch (err) {
+        avisar(err.message, true);
+      }
+    }
+    pintarNos();
+  });
+  $("form-nosotros").addEventListener("input", marcarNos);
+  $("form-nosotros").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const boton = $("n-guardar");
+    boton.disabled = true;
+    boton.textContent = "Guardando…";
+    try {
+      const urls = [];
+      for (const f of nosFotos) urls.push(f.url || await R.subirFoto(f.blob));
+      await R.nosotros.guardar({ fotos: urls, texto: $("n-texto").value, firma: $("n-firma").value });
+      nosFotos = urls.map((url) => ({ url }));
+      nosGuardado = nosEstado();
+      pintarNos();
+      avisar("Quiénes somos guardado en la web");
+    } catch (err) {
+      avisar(err.message || "No se pudo guardar. Revisá la conexión.", true);
+      boton.disabled = false;
+    } finally {
+      boton.textContent = "Guardar en la web";
+    }
+  });
+
   $("salir").addEventListener("click", async () => { await R.salir(); location.reload(); });
-  $("reiniciar").addEventListener("click", () => { R.reiniciarPrueba(); cargar(); if (!$("vista-comunidad").hidden) cargarComunidad(); avisar("Volvió el stock original"); });
+  $("reiniciar").addEventListener("click", () => { R.reiniciarPrueba(); cargar(); if (!$("vista-comunidad").hidden) cargarComunidad(); if (!$("vista-nosotros").hidden) cargarNosotros(); avisar("Volvió el stock original"); });
 
   function mostrarApp() {
     $("entrar").hidden = true;
