@@ -91,7 +91,7 @@
     $("vista-relojes").hidden = v !== "relojes";
     $("vista-comunidad").hidden = v !== "comunidad";
     $("vista-nosotros").hidden = v !== "nosotros";
-    $("p-sub").textContent = { relojes: "Tu vitrina", comunidad: "Referencias y clientes", nosotros: "Quiénes somos" }[v];
+    $("p-sub").textContent = { relojes: "Tu vitrina", comunidad: "Referencias y clientes", nosotros: "Sobre nosotros" }[v];
     if (v === "comunidad") cargarComunidad();
     if (v === "nosotros") cargarNosotros();
   }));
@@ -455,7 +455,7 @@
     </li>`);
     if (nosFotos.length < MAX_NOS) {
       items.push(`<li class="f-sumar"><span><b>+</b><br>${nosFotos.length ? "Sumar foto" : "Elegir fotos"}</span>
-        <input type="file" id="n-foto" accept="image/*" multiple aria-label="Sumar fotos a Quiénes somos"></li>`);
+        <input type="file" id="n-foto" accept="image/*" multiple aria-label="Sumar fotos a Sobre nosotros"></li>`);
     }
     $("n-fotos").innerHTML = items.join("");
     marcarNos();
@@ -469,7 +469,7 @@
       nosGuardado = nosEstado();
       pintarNos();
     } catch (err) {
-      avisar("No se pudo cargar Quiénes somos. Revisá la conexión.", true);
+      avisar("No se pudo cargar Sobre nosotros. Revisá la conexión.", true);
     }
   }
   $("n-fotos").addEventListener("click", (e) => {
@@ -507,7 +507,7 @@
       nosFotos = urls.map((url) => ({ url }));
       nosGuardado = nosEstado();
       pintarNos();
-      avisar("Quiénes somos guardado en la web");
+      avisar("Sobre nosotros guardado en la web");
     } catch (err) {
       avisar(err.message || "No se pudo guardar. Revisá la conexión.", true);
       boton.disabled = false;
